@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defter</title>
+<meta name="claude:search" content="Defter, tarayıcıda çalışan bir dijital not defteri. Üstte 20 sekme var: 15 kareli ve 5 çizgili defter, her birine ders adı verilebilir. Her defter 300 sayfa; sayfaya renkli kalem, fosforlu kalem ve silgiyle çizip yazılır, kenarda basit hesap makinesi bulunur. Çalışmalar her saniye otomatik kaydedilir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2f5d8a,#0f1d2b);--bar:light-dark(#24496d,#0a1520);--ink:light-dark(#1d2633,#e6edf5);--paper:#fffdf6;--grid:#b9d3ea;--line:#9cc0e0;--margin:#e78a8a;--acc:#ffb81c;--tab:light-dark(#dfe9f3,#1c2e40);--tabink:light-dark(#24496d,#cfe0f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+#top{background:var(--bar);display:flex;align-items:flex-end;gap:6px;padding:3px 4px 0}
+#brand{color:#fff;font-weight:800;font-size:15px;padding:0 4px 4px;flex:none}
+#tabs{display:flex;gap:3px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.tab{flex:none;border:0;border-radius:7px 7px 0 0;padding:5px 8px;background:var(--tab);color:var(--tabink);font-weight:700;font-size:10px;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8;display:flex;align-items:center;gap:4px;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+.tab.drag{opacity:1;outline:2px dashed var(--acc);outline-offset:-2px;cursor:grabbing}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+.tab i{width:9px;height:9px;flex:none;border-radius:2px;border:1px solid currentColor;opacity:.7}
+.tab.k i{background-image:linear-gradient(currentColor 1px,transparent 1px),linear-gradient(90deg,currentColor 1px,transparent 1px);background-size:3px 3px}
+.tab.w i{background:#fff;border-color:#9aa5b1}.tab.v i{background:repeating-linear-gradient(90deg,#e8dfcc 0 2px,#d6c9ad 2px 3px);border-color:#8a7a60}.tab.r i{background:#fbf8f1;border-color:#9a8f7a;border-radius:3px}
+.tab.x i{background:#e9e6dc;border-color:#9a968a}.tab.t i{background:#2f4a3a;border-color:#cfd8cf}
+.tab.s i{background:#e2cf93;border-color:#a08a4a}.tab.m i{background:radial-gradient(#f6e9c8,#c9a66b);border-color:#9c7a45}
+.tab.p i{background:repeating-linear-gradient(currentColor 0 1px,transparent 1px 3px);border-radius:1px 4px 1px 1px}
+.tab.c i{background-image:linear-gradient(currentColor 1px,transparent 1px);background-size:3px 3px}
+.tab.on{background:var(--paper);color:#24496d;opacity:1}
+.tab:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+#main{flex:1;display:flex;min-height:0}
+#tools{flex:none;width:42px;background:var(--bar);display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;overflow-y:auto;scrollbar-width:none}
+.tb{width:36px;height:36px;flex:none;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0;padding:0}
+.tb svg{width:20px;height:20px}
+.tb.on{background:var(--acc);color:#1d2633}
+.tb:hover{background:rgba(255,255,255,.2)}.tb.on:hover{background:var(--acc)}
+.sw{width:24px;height:24px;flex:none;border:2px solid #fff;border-radius:50%;padding:0;cursor:pointer;background:none}
+.sw::-webkit-color-swatch-wrapper{padding:0}.sw::-webkit-color-swatch{border:0;border-radius:50%}.sw::-moz-color-swatch{border:0;border-radius:50%}
+.lab{display:none}
+.tri{flex:none;width:32px;height:22px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}.tri:hover{background:rgba(255,255,255,.25)}.tri:active{background:var(--acc);color:#1d2633}.tri svg{width:12px;height:10px}
+#pensw{display:block}
+#penpanel{position:fixed;left:48px;top:40px;z-index:25;background:#1d2633;color:#fff;border-radius:14px;padding:10px 12px 12px;width:236px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
+#penpanel.open{display:block}
+.pph{font-size:12px;font-weight:800;opacity:.75;margin:6px 0 5px}
+#ptypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#ptypes button{border:0;border-radius:8px;background:#33415a;color:#fff;font-size:12px;font-weight:700;padding:5px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#ptypes button.on{background:var(--acc);color:#1d2633}
+#ptypes canvas{width:90px;height:16px;background:#fffdf6;border-radius:4px}
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.pal button{aspect-ratio:1;border:2px solid rgba(255,255,255,.25);border-radius:50%;padding:0}
+.pal button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.ppo{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:12px;font-weight:700}
+.ppo input{width:44px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+#flib{position:fixed;top:30px;right:0;bottom:0;width:min(400px,calc(100vw - 50px));background:#f7f9fc;color:#1d2633;z-index:22;box-shadow:-8px 0 30px rgba(0,0,0,.35);display:none;flex-direction:column}
+#flib.open{display:flex}
+.flh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;background:#24496d;color:#fff}.flh b{font-size:16px}.flh span{font-size:12px;opacity:.8}
+.flh button{margin-left:auto;background:none;border:0;color:#fff;font-size:24px;width:36px;height:36px}
+#fq{margin:8px 10px 4px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid #b9c9d9;border-radius:10px}
+#fcats{display:flex;gap:5px;overflow-x:auto;padding:4px 10px 6px;flex:none;scrollbar-width:thin}
+#fcats button{flex:none;border:1px solid #b9c9d9;background:#fff;color:#24496d;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+#fcats button.on{background:#24496d;color:#fff;border-color:#24496d}
+.fsz{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;padding:0 12px 6px;color:#556}.fsz input{flex:1;accent-color:#24496d}
+#flist{flex:1;overflow-y:auto;padding:0 10px 16px}
+#flist h3{font-size:13px;margin:12px 2px 6px;color:#24496d;position:sticky;top:0;background:#f7f9fc;padding:4px 0}
+.fi{background:#fff;border:1px solid #dde5ee;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.fi .fn{font-size:13px;font-weight:700;color:#556}
+.fi .ff{font:19px/1.35 "Cambria Math","STIX Two Math","Times New Roman",serif;margin:3px 0 6px;overflow-wrap:anywhere}
+.fi .fb{display:flex;gap:6px}.fi .fb button{border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;background:#e4ebf2;color:#24496d}
+.fi .fb button.put{background:#24496d;color:#fff}
+#flempty{padding:20px;text-align:center;color:#778}
+#placebar{position:fixed;top:36px;left:50%;transform:translateX(-50%);background:#24496d;color:#fff;padding:6px 8px 6px 14px;border-radius:999px;font-weight:700;font-size:13px;z-index:26;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#placebar.open{display:flex}#placebar button{border:0;border-radius:999px;background:#fff;color:#24496d;font-weight:800;padding:4px 12px}
+#page.placing{cursor:copy!important}
+#brsw{display:block;width:8px;height:8px;border-radius:50%;position:absolute;right:4px;bottom:4px;border:1px solid #fff}.tb{position:relative}
+#brushpanel{position:fixed;left:48px;top:56px;z-index:25;background:#1d2633;color:#fff;border-radius:14px;padding:8px 12px 12px;width:min(330px,calc(100vw - 56px));max-height:calc(100vh - 100px);overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
+#brushpanel.open{display:block}
+.bph{display:flex;align-items:center;justify-content:space-between;font-size:15px}.bph button{background:none;border:0;color:inherit;font-size:24px;width:36px;height:34px}
+#btypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0 8px}
+#btypes button{border:0;border-radius:8px;background:#33415a;color:#fff;font-size:11px;font-weight:700;padding:4px 3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#btypes button.on{background:var(--acc);color:#1d2633}#btypes canvas{width:80px;height:22px;border-radius:4px;max-width:100%}
+.brow{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;gap:8px;margin:6px 0;font-size:12px;font-weight:700}.brow input[type=range]{accent-color:var(--acc)}
+.brow.bcolrow{grid-template-columns:58px 1fr 84px}.brow b{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+#bcol{width:100%;height:30px;border:0;padding:0;background:none;cursor:pointer}#bhex{font:13px ui-monospace,Menlo,Consolas,monospace;background:#0f1620;color:#fff;border:1px solid #3a4a64;border-radius:6px;padding:5px;width:100%}
+.bsec{font-size:12px;font-weight:800;opacity:.75;margin:8px 0 5px}
+.bpal{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}.bpal button{aspect-ratio:1;border:2px solid rgba(255,255,255,.2);border-radius:6px;padding:0}.bpal button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.bnote{font-size:12px;opacity:.7;grid-column:1/-1}
+#artbtn{border-color:#ffb3c7;color:#ffb3c7}#artbtn.on{background:#ffb3c7;color:#1d2633}#archbtn,#archlist{border-color:#cfd8e3;color:#cfd8e3}
+#archdlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}#archdlg.open{display:flex}
+#archdlg .ad{background:#1d2633;color:#fff;border-radius:16px;padding:10px 14px 14px;width:min(440px,100%);max-height:80vh;overflow-y:auto}
+.ai{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2c3a52}.ai .tab{padding:6px;opacity:1}.ai small{display:block;opacity:.7;font-size:12px}
+#sizev{flex:none;width:32px;text-align:center;background:#0f1620;color:#fff;border-radius:5px;font:700 12px/1.5 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+#size{writing-mode:vertical-lr;direction:rtl;height:210px;width:20px;flex:none;accent-color:var(--acc)}
+#clock{margin-top:auto;flex:none;width:38px;background:#0f1620;color:#7CFFB2;border-radius:6px;padding:3px 0;text-align:center;font:700 11px/1.1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+#clock small{display:block;font-size:9px;opacity:.75}
+.sep{width:28px;height:1px;flex:none;background:rgba(255,255,255,.2);margin:2px 0}
+#savebtn{background:#2e9e5b}
+#stage{flex:1;display:flex;flex-direction:column;min-height:0;padding:0}
+#head{display:flex;align-items:center;gap:8px;color:#fff;padding:2px 8px;background:var(--bar);border-top:1px solid rgba(255,255,255,.08)}
+#title{font-size:14px;font-weight:800;margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kind{font-size:11px;opacity:.75;white-space:nowrap}
+#rename{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;flex:none}
+#status{margin-left:auto;font-size:11px;opacity:.8;white-space:nowrap}
+#wrap{flex:1;min-height:0;overflow:hidden;background:var(--paper)}
+#page{position:relative;background:var(--paper);touch-action:none}
+#page{overflow:hidden}#page canvas{position:absolute;left:0;top:0}
+#bgc{pointer-events:none}
+#tmp{pointer-events:none;opacity:.4}
+#nav{display:flex;justify-content:center;align-items:center;gap:3px;padding:3px;background:var(--bar);flex-wrap:wrap}
+.nb{border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:12px;padding:0 9px;height:30px}
+.nb:hover{background:rgba(255,255,255,.26)}
+.nb:disabled{opacity:.35;cursor:default}
+#pnum{display:flex;align-items:center;gap:4px;background:#fff;color:#24496d;border-radius:6px;padding:0 8px;height:30px;font-weight:800;font-size:12px}
+#pin{width:50px;font:inherit;font-size:14px;border:1px solid #b9c9d9;border-radius:4px;text-align:center;padding:1px}
+#calc{position:fixed;left:50px;top:56px;width:384px;max-width:calc(100vw - 54px);max-height:calc(100vh - 100px);overflow-y:auto;background:#1d2633;color:#fff;border-radius:16px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;z-index:20}
+#calc.open{display:block}#calc [hidden]{display:none!important}
+#calch{display:flex;justify-content:space-between;align-items:center;cursor:move;font-weight:800}
+#calch button{background:none;border:0;color:#fff;font-size:22px;width:36px;height:32px}
+#ctabs{display:flex;gap:3px;overflow-x:auto;margin:4px 0 8px;scrollbar-width:none}
+#ctabs button{flex:1 1 0;min-width:0;border:0;border-radius:8px;background:#26324a;color:#cfe0f0;font-size:11.5px;font-weight:700;padding:6px 2px;white-space:nowrap}
+#ctabs button.on{background:var(--acc);color:#1d2633}
+#cscr{background:#c9d8c2;color:#1a2a1a;border-radius:10px;padding:5px 10px 6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+#cind{font-size:10px;font-weight:800;letter-spacing:.5px;min-height:13px;opacity:.75}
+#cexp{font-size:13px;opacity:.75;min-height:18px;text-align:right;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+#cdis{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;text-align:right;overflow-x:auto;white-space:nowrap}
+.crow{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}.crow>input,.crow>select{flex:1}
+.crow.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.crow label,#ein label,.cl2{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:#cfe0f0;gap:3px}
+#calc input,#calc select,#calc textarea{font:inherit;font-size:15px;background:#0f1620;color:#fff;border:1px solid #3a4a64;border-radius:8px;padding:6px 8px;width:100%}
+#calc textarea{resize:vertical}.cl2{margin-bottom:6px}
+.cbtn{border:0;border-radius:8px;background:#33415a;color:#fff;font-size:13px;font-weight:700;padding:7px 12px}.cbtn.pri{background:var(--acc);color:#1d2633}
+#ckeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#ckeys button{height:36px;border:0;border-radius:8px;background:#3a4a64;color:#fff;font-size:16px;font-weight:700;padding:0}
+#ckeys button.fn{background:#26324a;font-size:13px}#ckeys button.md{background:#26324a;font-size:12px;color:var(--acc)}#ckeys button.mm{background:#26324a;font-size:12px;color:#9fd3ff}#ckeys button.vr{background:#26324a;color:#ffb3c7;font-size:14px}
+#ckeys button.op{background:#4a6fa5}#ckeys button.cl{background:#b8504a}#ckeys button.eq{grid-column:span 2;background:var(--acc);color:#1d2633;font-size:20px}
+#ckeys button.lit{background:var(--acc);color:#1d2633}
+.ct{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.ct td{padding:4px 6px;border-bottom:1px solid #2c3a52}.ct td:last-child{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;overflow-wrap:anywhere}
+.cnote{font-size:12px;color:#cfe0f0;margin:6px 0}
+#ein{display:grid;gap:6px;margin:8px 0}
+#fdisp{font:20px "Cambria Math","Times New Roman",serif;text-align:center;background:#0f1620;border-radius:8px;padding:8px;margin:8px 0}
+#fvars{display:grid;gap:5px}#fvars label{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;font-weight:800}#fvars input.res{border-color:var(--acc);color:var(--acc);font-weight:800}
+#fres{font-size:13px;color:#cfe0f0;min-height:18px}
+#gcv{width:100%;height:230px;border-radius:8px;display:block;touch-action:none}#glegend{font-size:12px;margin-top:4px;font-weight:700}#gtrace{font:12px ui-monospace,Menlo,Consolas,monospace;color:#cfe0f0;margin-top:3px;overflow-wrap:anywhere}#gerr{color:#ff9b93;font-size:12px}
+.hl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.hl button{display:flex;justify-content:space-between;gap:8px;border:0;border-radius:8px;background:#26324a;color:#fff;padding:7px 10px;text-align:left;font-size:13px}.hl span{opacity:.75;overflow-wrap:anywhere}.hl b{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#dlg.open{display:flex}
+#dlg form{background:#fff;color:#1d2633;border-radius:16px;padding:20px;width:min(380px,100%)}
+#dlg h2{margin:0 0 4px;font-size:20px}
+#dlg p{margin:0 0 12px;font-size:14px;color:#556}
+#dlg input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #b9c9d9;border-radius:10px}
+#dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#dlg .row button{border:0;border-radius:10px;padding:0 16px;height:44px;font-weight:700;background:#e4ebf2;color:#24496d}
+#dlg .row button[type=submit],#dlg .row button.pri{background:#2f5d8a;color:#fff}
+#dlg .row button.danger{background:#b8504a;color:#fff}
+#dlgk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}#dlgk label{display:flex;align-items:center;gap:6px;border:1px solid #b9c9d9;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer}
+#dlgk input{width:auto}
+.hb{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;flex:none;font-weight:700}
+.hb:hover{background:rgba(255,255,255,.15)}#addbtn{border-color:#7CFFB2;color:#7CFFB2}#delbtn{border-color:#ffaaa5;color:#ffaaa5}#pdfbtn{border-color:var(--acc);color:var(--acc)}#impbtn{border-color:#a9d4ff;color:#a9d4ff}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:35;color:#fff;font-weight:800;font-size:18px}#busy.open{display:flex}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#2e9e5b;color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40}
+#toast.show{opacity:1}
+@media(max-width:600px){.nb{padding:0 6px;font-size:11px}#brand{display:none}#kind{display:none}}
+@media(pointer:coarse){.tb{width:38px;height:38px}#tools{width:44px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header id="top"><div id="brand">Defter</div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
+<div id="main">
+  <aside id="tools" aria-label="Araçlar">
+    <button class="tb" id="t-pen" title="Renkli kalem (K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Kalem</button>
+    <button class="sw" id="pensw" title="Kalem türü ve rengi" aria-label="Kalem türü ve rengi"></button>
+    <button class="tb" id="t-hl" title="Fosforlu kalem (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 14l-3 3v3h3l3-3"/><path d="M9 14l7-9 4 4-9 7z"/><path d="M4 21h16" stroke-width="3" opacity=".5"/></svg>Fosforlu</button>
+    <input type="color" class="sw" id="hlc" value="#fff200" title="Fosforlu rengi" aria-label="Fosforlu kalem rengi">
+    <button class="tb" id="t-er" title="Silgi (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 15l9-9 7 7-6 6H7z"/><path d="M8 10l7 7M13 19h8"/></svg>Silgi</button>
+    <button class="tb" id="t-br" title="Fırça ve boya (resim modu)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-5 2-5 5 0 1.5-1 2.5-2 3 4 1 9 0 9-5"/></svg><span id="brsw"></span>Fırça</button>
+    <div class="lab">Kalınlık</div>
+    <button class="tri" id="sz-up" title="Kalınlığı artır" aria-label="Kalınlığı artır"><svg viewBox="0 0 12 10"><path d="M6 1l5 8H1z" fill="currentColor"/></svg></button>
+    <input type="range" id="size" min="0" max="60" value="2" aria-label="Kalınlık">
+    <button class="tri" id="sz-dn" title="Kalınlığı azalt" aria-label="Kalınlığı azalt"><svg viewBox="0 0 12 10"><path d="M6 9l5-8H1z" fill="currentColor"/></svg></button>
+    <div id="sizev" title="Kalınlık">02</div>
+    <div class="sep"></div>
+    <button class="tb" id="t-flib" title="Formül kütüphanesi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l6 7-6 7h10"/></svg>Formül</button>
+    <button class="tb" id="t-calc" title="Hesap makinesi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h0M15.5 12h.5M8 16h1M12 16h0M15.5 16h.5" stroke-linecap="round"/></svg>Hesap</button>
+    <button class="tb" id="t-undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Geri al</button>
+    <button class="tb" id="t-clr" title="Sayfayı temizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Temizle</button>
+    <div class="sep"></div>
+    <button class="tb" id="t-fs" title="Tam ekran (F11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tam ekran</button>
+    <button class="tb" id="savebtn" title="Kaydet (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Kaydet</button>
+    <div id="clock" aria-label="Saat"><span id="ckhm">--:--</span><small id="cks">--</small></div>
+  </aside>
+  <main id="stage">
+    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
+    <div id="wrap"><div id="page"><canvas id="bgc"></canvas><canvas id="ink"></canvas><canvas id="tmp"></canvas></div></div>
+    <div id="nav">
+      <button class="nb" id="n-first">⏮ En baş</button>
+      <button class="nb" id="n-b10">« 10 geri</button>
+      <button class="nb" id="n-prev">‹ Geri</button>
+      <label id="pnum">Sayfa <input id="pin" type="number" min="1" max="300" inputmode="numeric"> / <span id="ptot">300</span></label>
+      <button class="nb" id="n-next">İleri ›</button>
+      <button class="nb" id="n-f10">10 ileri »</button>
+      <button class="nb" id="n-last">En son ⏭</button>
+    </div>
+  </main>
+</div>
+<div id="calc" role="dialog" aria-label="Hesap makinesi">
+  <div id="calch"><span>Hesap makinesi</span><button id="cclose" aria-label="Kapat">×</button></div>
+  <div id="ctabs"></div>
+  <div class="cpane" id="cp-calc">
+    <div id="cscr"><div id="cind"></div><div id="cexp"></div><div id="cdis">0</div></div>
+    <div class="crow"><button class="cbtn" id="cput">Deftere yaz</button><button class="cbtn" id="ccopy">Kopyala</button></div>
+    <div id="ckeys"></div>
+  </div>
+  <div class="cpane" id="cp-stat" hidden>
+    <label class="cl2">x değerleri<textarea id="sx" rows="2" placeholder="Boşlukla ayırın: 12 15,5 18 21"></textarea></label>
+    <label class="cl2">y değerleri (regresyon için, isteğe bağlı)<textarea id="sy" rows="2" placeholder="Örn: 3 4 6 8"></textarea></label>
+    <button class="cbtn pri" id="sgo">Hesapla</button><div id="sout"></div>
+  </div>
+  <div class="cpane" id="cp-eq" hidden>
+    <select id="etype"></select><div id="enote"></div><div id="ein"></div>
+    <button class="cbtn pri" id="ego">Çöz</button><div id="eout"></div>
+  </div>
+  <div class="cpane" id="cp-base" hidden>
+    <div class="crow"><select id="bbase"><option>DEC</option><option>HEX</option><option>BIN</option><option>OCT</option></select><input id="bx" placeholder="Sayı" autocomplete="off"></div>
+    <div class="crow"><select id="bop"><option value="none">İşlem yok</option><option>AND</option><option>OR</option><option>XOR</option><option>NOT</option><option>+</option><option>−</option><option>×</option><option>÷</option><option>MOD</option><option>&lt;&lt;</option><option>&gt;&gt;</option></select><input id="by" placeholder="İkinci sayı" autocomplete="off"></div>
+    <button class="cbtn pri" id="bgo">Dönüştür</button><div id="bout"></div>
+  </div>
+  <div class="cpane" id="cp-form" hidden>
+    <select id="fsel"></select><div id="fdisp"></div><div id="fvars"></div>
+    <div class="crow"><button class="cbtn pri" id="fgo">Hesapla</button><button class="cbtn" id="fclr">Temizle</button><button class="cbtn" id="fput">Deftere yaz</button></div>
+    <div id="fres"></div>
+  </div>
+  <div class="cpane" id="cp-graph" hidden>
+    <input id="gf" value="sin(x); x^2/10" placeholder="f(x) — birden fazlası için ; kullanın" autocomplete="off">
+    <div class="crow g4"><label>x min<input id="gx0" value="-10"></label><label>x max<input id="gx1" value="10"></label><label>y min<input id="gy0" placeholder="oto"></label><label>y max<input id="gy1" placeholder="oto"></label></div>
+    <div class="crow"><button class="cbtn pri" id="ggo">Çiz</button><button class="cbtn" id="gput">Deftere ekle</button></div>
+    <canvas id="gcv"></canvas><div id="glegend"></div><div id="gtrace">Değer görmek için grafiğin üzerinde gezinin.</div><div id="gerr"></div>
+  </div>
+  <div class="cpane" id="cp-hist" hidden></div>
+</div>
+</div>
+<div id="dlg"><form id="dlgf"><h2 id="dlgh">Ders adı</h2><p id="dlgp"></p><div id="dlgk"><label><input type="radio" name="kd" value="k" checked> Kareli</label><label><input type="radio" name="kd" value="c"> Çizgili</label><label><input type="radio" name="kd" value="s"> Saman kâğıdı</label><label><input type="radio" name="kd" value="m"> Boş parşömen</label><label><input type="radio" name="kd" value="w"> Beyaz kâğıt</label><label><input type="radio" name="kd" value="r"> Resim kâğıdı</label><label><input type="radio" name="kd" value="v"> Tuval</label><label><input type="radio" name="kd" value="x"> Teksir kâğıdı</label><label><input type="radio" name="kd" value="t"> Kara tahta (tebeşir)</label></div><input id="dlgi" maxlength="40" placeholder="Örn. Matematik" autocomplete="off"><div id="dlgerr" style="color:#b8504a;font-weight:700;font-size:14px;min-height:0;margin-top:6px"></div><div class="row" id="dlgrow"><button type="button" id="dlgc">Vazgeç</button><button type="submit" id="dlgok">Kaydet</button></div></form></div>
+<div id="busy"><span id="busyt">Hazırlanıyor…</span></div>
+<div id="penpanel" role="dialog" aria-label="Kalem seçimi">
+  <div class="pph">Kalem türü</div>
+  <div id="ptypes"></div>
+  <div class="pph">Canlı renkler</div><div class="pal" id="palv"></div>
+  <div class="pph">Pastel renkler</div><div class="pal" id="palp"></div>
+  <label class="ppo">Diğer renk <input type="color" id="penc" value="#1f4fbf"></label>
+</div>
+<aside id="flib" aria-label="Formül kütüphanesi">
+  <div class="flh"><b>Formül kütüphanesi</b><span id="fcount"></span><button id="fclose" aria-label="Kapat">×</button></div>
+  <input id="fq" type="search" placeholder="Formül ara: örn. alan, Ohm, pH, türev" autocomplete="off">
+  <div id="fcats"></div>
+  <div class="fsz">Yazı boyutu <input type="range" id="ffs" min="12" max="60" value="22"><span id="ffsv">22</span></div>
+  <div id="flist"></div>
+</aside>
+<div id="placebar">Koymak istediğin yere dokun · <button id="pcancel">İptal</button></div>
+<div id="brushpanel" role="dialog" aria-label="Fırça ve boya">
+  <div class="bph"><b>Fırça ve boya</b><button id="bclose" aria-label="Kapat">×</button></div>
+  <div id="btypes"></div>
+  <div class="brow"><span>Boyut</span><input type="range" id="bsize" min="1" max="150"><b id="bsizev"></b></div>
+  <div class="brow"><span>Opaklık</span><input type="range" id="bop" min="5" max="100"><b id="bopv"></b></div>
+  <div class="brow" id="bhardrow"><span>Sertlik</span><input type="range" id="bhard" min="0" max="100"><b id="bhardv"></b></div>
+  <div class="brow bcolrow"><span>Renk</span><input type="color" id="bcol"><input id="bhex" maxlength="7" autocomplete="off"></div>
+  <div class="bsec">Sanatçı paleti</div><div class="bpal" id="bpal"></div>
+  <div class="bsec">Son kullanılanlar</div><div class="bpal" id="brec"></div>
+</div>
+<div id="archdlg"><div class="ad"><div class="bph"><b>Defter arşivi</b><button id="archclose" aria-label="Kapat">×</button></div><div id="architems"></div></div></div>
+<div id="toast">Kaydedildi</div>
+<script>
+{
+let W=0,H=0,VW=0,VH=0;const DPR=Math.min(2,window.devicePixelRatio||1),PAGES=300,TABS=20,LS='defter-state-v1';
+const $=id=>document.getElementById(id);
+const pageEl=$('page'),bgc=$('bgc'),ink=$('ink'),tmp=$('tmp');
+const ix=ink.getContext('2d'),tx=tmp.getContext('2d'),bx=bgc.getContext('2d');
+const defName=i=>i<15?'Kareli '+(i+1):'Çizgili '+(i-14);
+let st={order:[...Array(TABS).keys()],tab:0,pages:{},names:Array(TABS).fill(''),books:null,nextId:TABS,tool:'pen',pen:'#1f4fbf',hl:'#fff200',size:2,saved:0};
+let hadState=false;try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){st=Object.assign(st,s);hadState=true}}catch(e){}
+if(!hadState){st.books=[...Array(10).keys()].map(i=>({id:i,k:i<8,t:i<8?'k':'c',def:i<8?'Kareli '+(i+1):'Çizgili '+(i-7),name:''}));st.nextId=10;st.pruned10=true}
+if(!Array.isArray(st.books)){st.books=[...Array(TABS).keys()].map(i=>({id:i,k:i<15,def:defName(i),name:(st.names&&st.names[i])||''}));
+  if(!Array.isArray(st.order)||st.order.length!==TABS||new Set(st.order).size!==TABS)st.order=[...Array(TABS).keys()];
+  st.books.sort((a,b)=>st.order.indexOf(a.id)-st.order.indexOf(b.id))}
+delete st.names;delete st.order;st.pages=Object.assign({},st.pages);
+const book=id=>st.books.find(b=>b.id===id);
+const cur=()=>st.pages[st.tab]||0;
+if(!book(st.tab)||book(st.tab).arch)st.tab=(st.books.find(b=>!b.arch)||st.books[0]).id;
+if(!st.named6){const DN={'Kareli 1':'Matematik','Kareli 2':'Fizik','Kareli 3':'Kimya','Kareli 4':'Biyoloji','Çizgili 1':'Türkçe','Çizgili 2':'Sosyal'};for(const b of st.books)if(!b.name&&DN[b.def])b.name=DN[b.def];st.named6=true}
+let dirty=false,stateDirty=false,undo=[];
+const mem=new Map();
+// IndexedDB
+let db=null;
+const dbReady=new Promise(res=>{try{const r=indexedDB.open('defter',1);r.onupgradeneeded=()=>r.result.createObjectStore('pages');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const key=(t,p)=>t+'-'+p;
+function idbGet(k){return new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('pages').objectStore('pages').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbPut(k,v){return new Promise(res=>{if(!db)return res(false);try{const t=db.transaction('pages','readwrite');v?t.objectStore('pages').put(v,k):t.objectStore('pages').delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+// background
+function sizeCanvas(c,w,h,keep){let old=null;if(keep&&c.width&&c.height){old=document.createElement('canvas');old.width=c.width;old.height=c.height;old.getContext('2d').drawImage(c,0,0)}
+  c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);if(old){x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(old,0,0);x.restore()}}
+const bgMem=new Map();
+const pdfDocs=new Map();
+async function pdfDoc(id){if(pdfDocs.has(id))return pdfDocs.get(id);const pr=(async()=>{await dbReady;const buf=await idbGet('pdf-'+id);if(!buf)throw new Error('PDF bulunamadı');await loadPdfJs();return window.pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise})();pr.catch(()=>pdfDocs.delete(id));pdfDocs.set(id,pr);return pr}
+async function bgImg(id,p,hi){const k='bg-'+key(id,p)+(hi?'h':'');if(bgMem.has(k))return bgMem.get(k);
+  await dbReady;let i=null;const u=await idbGet('bg-'+key(id,p));
+  if(u)i=await loadImg(u).catch(()=>null);
+  else{try{const d=await pdfDoc(id);if(d){const pg=await d.getPage(p+1);const v0=pg.getViewport({scale:1});const sc=Math.min(4,Math.max(.5,Math.min(VW/v0.width,VH/v0.height)*(hi?2:DPR)));const v=pg.getViewport({scale:sc});
+    i=document.createElement('canvas');i.width=Math.round(v.width);i.height=Math.round(v.height);const x=i.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,i.width,i.height);await pg.render({canvasContext:x,viewport:v}).promise;pg.cleanup()}}catch(e){i=null}}
+  if(bgMem.size>8)bgMem.delete(bgMem.keys().next().value);if(i)bgMem.set(k,i);return i}
+function pdfRect(img){const s=Math.min(VW/img.width,VH/img.height);const w=img.width*s,h=img.height*s;return [(VW-w)/2,0,w,h]}
+function drawBg(){const b=book(st.tab),p=cur(),t=st.tab;drawBgOn(bx,VW,VH,b,p,null);if(b.pdf)bgImg(t,p).then(i=>{if(i&&t===st.tab&&p===cur())drawBgOn(bx,VW,VH,b,p,i)})}
+const btype=b=>b.pdf?'p':b.t||(b.k?'k':'c');
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function texPat(c,ty){const t=document.createElement('canvas'),R=rng(ty==='v'?77:99);
+  if(ty==='v'){t.width=t.height=12;const g=t.getContext('2d');g.fillStyle='#efe8da';g.fillRect(0,0,12,12);
+    for(let y=0;y<12;y+=3){g.fillStyle=`rgba(255,255,255,${.25+R()*.2})`;g.fillRect(0,y,12,1.4);g.fillStyle=`rgba(120,100,70,${.10+R()*.06})`;g.fillRect(0,y+1.6,12,.8)}
+    for(let x=0;x<12;x+=3){g.fillStyle=`rgba(255,255,255,${.12+R()*.1})`;g.fillRect(x,0,1.3,12);g.fillStyle=`rgba(110,90,60,${.08+R()*.05})`;g.fillRect(x+1.5,0,.8,12)}}
+  else{t.width=t.height=128;const g=t.getContext('2d');g.fillStyle='#fbf8f1';g.fillRect(0,0,128,128);
+    for(let k=0;k<220;k++){const x=R()*128,y=R()*128,rr=2+R()*6,gr=g.createRadialGradient(x-rr*.3,y-rr*.3,0,x,y,rr);const L=R()<.5;gr.addColorStop(0,L?'rgba(255,255,255,.7)':'rgba(160,145,120,.07)');gr.addColorStop(1,L?'rgba(255,255,255,0)':'rgba(160,145,120,0)');g.fillStyle=gr;for(const dx of[-128,0,128])for(const dy of[-128,0,128]){g.beginPath();g.arc(x+dx,y+dy,rr,0,7);g.fill()}}}
+  return c.createPattern(t,'repeat')}
+function paperTex(c,W,H,ty){
+  if(ty==='w'){c.fillStyle='#ffffff';c.fillRect(0,0,W,H);return}
+  if(ty==='v'||ty==='r'){c.fillStyle=texPat(c,ty);c.fillRect(0,0,W,H);if(ty==='v'){const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.hypot(W,H)/2);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(90,70,40,.12)');c.fillStyle=v;c.fillRect(0,0,W,H)}return}const R=rng(ty==='s'?1453:ty==='x'?1923:ty==='t'?1881:1071);
+  if(ty==='x'){c.fillStyle='#ebe8de';c.fillRect(0,0,W,H);
+    for(let i=0;i<W*H/60;i++){const g=R();c.fillStyle=g<.6?`rgba(120,115,100,${.05+R()*.08})`:`rgba(255,255,250,${.15+R()*.2})`;c.fillRect(R()*W,R()*H,.6+R(),.6+R())}
+    for(let i=0;i<W*H/900;i++){c.fillStyle=`rgba(70,65,55,${.15+R()*.25})`;c.beginPath();c.arc(R()*W,R()*H,.3+R()*.8,0,7);c.fill()}
+    for(let i=0;i<10;i++){const y=R()*H;c.fillStyle=`rgba(140,135,120,${.012+R()*.012})`;c.fillRect(0,y,W,2+R()*6)}return}
+  if(ty==='t'){c.fillStyle='#2c4636';c.fillRect(0,0,W,H);
+    for(let i=0;i<30;i++){const x=R()*W,y=R()*H,rr=60+R()*Math.max(W,H)/4,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,`rgba(230,240,230,${.03+R()*.05})`);g.addColorStop(1,'rgba(230,240,230,0)');c.fillStyle=g;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+    c.lineCap='round';for(let i=0;i<14;i++){const x=R()*W,y=R()*H,l=80+R()*260,a=(R()-.5)*.4;c.strokeStyle=`rgba(235,240,235,${.008+R()*.014})`;c.lineWidth=30+R()*60;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+    for(let i=0;i<W*H/120;i++){c.fillStyle=R()<.5?`rgba(0,0,0,${.06+R()*.08})`:`rgba(255,255,255,${.02+R()*.04})`;c.fillRect(R()*W,R()*H,1,1)}
+    const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.hypot(W,H)/2);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=v;c.fillRect(0,0,W,H);return}
+  if(ty==='s'){c.fillStyle='#e6d59f';c.fillRect(0,0,W,H);
+    const n=Math.round(W*H/180);c.lineCap='round';
+    for(let i=0;i<n;i++){const x=R()*W,y=R()*H,a=R()*Math.PI,l=2+R()*9,d=R();
+      c.strokeStyle=d<.5?`rgba(160,128,60,${.12+R()*.2})`:d<.85?`rgba(255,246,210,${.25+R()*.3})`:`rgba(110,85,40,${.2+R()*.25})`;
+      c.lineWidth=.5+R()*1;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+    for(let i=0;i<W*H/4000;i++){c.fillStyle=`rgba(90,65,30,${.25+R()*.35})`;c.beginPath();c.arc(R()*W,R()*H,.4+R()*1.1,0,7);c.fill()}}
+  else{c.fillStyle='#f3e4c0';c.fillRect(0,0,W,H);
+    for(let i=0;i<40;i++){const x=R()*W,y=R()*H,rr=40+R()*Math.max(W,H)/5,g=c.createRadialGradient(x,y,0,x,y,rr);const al=.04+R()*.07;
+      g.addColorStop(0,R()<.6?`rgba(196,160,100,${al})`:`rgba(255,250,232,${al*2})`);g.addColorStop(1,'rgba(196,160,100,0)');c.fillStyle=g;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+    const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)/2);v.addColorStop(0,'rgba(150,105,50,0)');v.addColorStop(1,'rgba(140,95,40,.38)');c.fillStyle=v;c.fillRect(0,0,W,H);
+    for(let i=0;i<W*H/2500;i++){c.fillStyle=`rgba(120,85,40,${.08+R()*.15})`;c.beginPath();c.arc(R()*W,R()*H,.3+R()*.9,0,7);c.fill()}}}
+function drawBgOn(bx,W,H,b,num,img){
+  const kareli=b.k,ty=btype(b);
+  if(b.pdf){bx.fillStyle='#8f9aa6';bx.fillRect(0,0,W,H);if(img){const [x,y,w,h]=pdfRect(img);bx.fillStyle='#fff';bx.fillRect(x,y,w,h);bx.drawImage(img,x,y,w,h)}else{bx.fillStyle='#fff';bx.font='bold 14px Nunito,sans-serif';bx.textAlign='center';bx.fillText('Yükleniyor…',W/2,H/2)}
+    bx.fillStyle='#fff';bx.font='bold 12px Nunito,sans-serif';bx.textAlign='right';bx.fillText(String(num+1),W-6,H-4);return}
+  if('smxtwvr'.includes(ty)){paperTex(bx,W,H,ty);bx.fillStyle={s:'#8a7440',m:'#8a6a3a',x:'#77736a',t:'#b9c9bd',w:'#9aa5b1',v:'#8a7a60',r:'#9a8f7a'}[ty];bx.font='bold 12px Nunito,sans-serif';bx.textAlign='right';bx.fillText(String(num+1),W-6,H-4);return}
+  {bx.fillStyle='#fffdf6';bx.fillRect(0,0,W,H);
+  if(kareli){const g=16;bx.strokeStyle='#c4dbef';bx.lineWidth=1;bx.beginPath();for(let x=g;x<W;x+=g){bx.moveTo(x+.5,0);bx.lineTo(x+.5,H)}for(let y=g;y<H;y+=g){bx.moveTo(0,y+.5);bx.lineTo(W,y+.5)}bx.stroke();const L=3*g,T=2*g,R=Math.floor((W-g)/g)*g,B=Math.floor((H-g)/g)*g;bx.strokeStyle='rgba(220,70,70,.45)';bx.lineWidth=1.2;bx.beginPath();bx.moveTo(L+.5,0);bx.lineTo(L+.5,H);bx.moveTo(R+.5,0);bx.lineTo(R+.5,H);bx.moveTo(0,T+.5);bx.lineTo(W,T+.5);bx.moveTo(0,B+.5);bx.lineTo(W,B+.5);bx.stroke()}
+  else{const g=22;bx.strokeStyle='#a9c9e6';bx.lineWidth=1;bx.beginPath();for(let y=66;y<H-8;y+=g){bx.moveTo(0,y+.5);bx.lineTo(W,y+.5)}bx.stroke();bx.strokeStyle='#e79a9a';bx.lineWidth=1.2;bx.beginPath();bx.moveTo(56.5,0);bx.lineTo(56.5,H);bx.stroke()}
+  bx.fillStyle='#8aa3bb';bx.font='bold 12px Nunito,sans-serif';bx.textAlign='right';bx.fillText(String(num+1),W-6,H-4);
+}}
+function fit(){const w=$('wrap');VW=w.clientWidth;VH=w.clientHeight;if(!VW||!VH)return;pageEl.style.width=VW+'px';pageEl.style.height=VH+'px';
+  sizeCanvas(bgc,VW,VH);if(VW>W||VH>H){W=Math.max(W,VW);H=Math.max(H,VH);sizeCanvas(ink,W,H,true);sizeCanvas(tmp,W,H);undo=[]}drawBg()}
+const ro=new ResizeObserver(fit);ro.observe($('wrap'));fit();
+// tabs
+function nameOf(i){const b=book(i);return b?(b.name||b.def):''}
+function renderTabs(){
+  $('tabs').innerHTML=st.books.filter(b=>!b.arch).map(b=>b.id).map(i=>`<button class="tab ${btype(book(i))}${i===st.tab?' on':''}" role="tab" aria-selected="${i===st.tab}" data-i="${i}" title="Çift tıkla: ders adı ver · Tut sürükle: yerini değiştir"><i></i><span></span></button>`).join('');
+  [...$('tabs').children].forEach(b=>b.querySelector('span').textContent=nameOf(+b.dataset.i));
+  const on=$('tabs').querySelector('.tab.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('title').textContent=nameOf(st.tab);
+  {const b=book(st.tab);$('kind').textContent=(b.pdf?'PDF defter · '+b.n+' sayfa':TN[btype(b)]+' defter')+(b.name?' · '+b.def:'')}
+}
+$('tabs').addEventListener('click',e=>{if(dragJust){dragJust=false;return}const b=e.target.closest('.tab');if(b)goTab(+b.dataset.i)});
+// tab drag & drop
+let dg=null,dragJust=false;
+$('tabs').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.tab');if(!b||(e.pointerType==='mouse'&&e.button!==0))return;
+  dg={b,id:e.pointerId,x:e.clientX,on:false,t:null};
+  if(e.pointerType!=='mouse')dg.t=setTimeout(()=>{if(dg){startDrag();}},350);
+});
+function startDrag(){dg.on=true;dg.b.classList.add('drag');try{$('tabs').setPointerCapture(dg.id)}catch(e){}}
+$('tabs').addEventListener('pointermove',e=>{
+  if(!dg||e.pointerId!==dg.id)return;
+  if(!dg.on){if(Math.abs(e.clientX-dg.x)>6){if(e.pointerType==='mouse')startDrag();else{clearTimeout(dg.t);dg=null}}return}
+  e.preventDefault();
+  const tabs=$('tabs'),r=tabs.getBoundingClientRect();
+  if(e.clientX<r.left+30)tabs.scrollLeft-=8;else if(e.clientX>r.right-30)tabs.scrollLeft+=8;
+  for(const t of tabs.children){if(t===dg.b)continue;const q=t.getBoundingClientRect();
+    if(e.clientX>q.left&&e.clientX<q.right){const after=e.clientX>q.left+q.width/2;
+      if(after&&t.nextSibling!==dg.b)tabs.insertBefore(dg.b,t.nextSibling);else if(!after&&t.previousSibling!==dg.b)tabs.insertBefore(dg.b,t);break}}
+});
+function endDrag(e){if(!dg||e.pointerId!==dg.id)return;clearTimeout(dg.t);
+  if(dg.on){dg.b.classList.remove('drag');st.books=[...[...$('tabs').children].map(t=>book(+t.dataset.i)),...st.books.filter(b=>b.arch)];stateDirty=true;dragJust=true;setTimeout(()=>dragJust=false,50)}
+  dg=null}
+$('tabs').addEventListener('pointerup',endDrag);$('tabs').addEventListener('pointercancel',endDrag);
+$('tabs').addEventListener('contextmenu',e=>{if(dg)e.preventDefault()});
+$('tabs').addEventListener('dblclick',e=>{const b=e.target.closest('.tab');if(b)openRename(+b.dataset.i)});
+// page load / save
+async function savePage(){
+  if(!dirty)return;dirty=false;
+  const t=st.tab,p=cur(),k=key(t,p);
+  const blank=isBlank();const url=blank?null:{u:ink.toDataURL('image/png'),d:DPR};
+  mem.set(k,url);const ok=await idbPut(k,url);
+  if(!db){try{url?localStorage.setItem('defter-p-'+k,JSON.stringify(url)):localStorage.removeItem('defter-p-'+k)}catch(e){flash('Depolama dolu!','#b8504a')}}
+  return ok;
+}
+function isBlank(){const d=ix.getImageData(0,0,ink.width,ink.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}
+function saveState(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}stateDirty=false}
+async function loadPage(){
+  const t=st.tab,p=cur(),k=key(t,p);
+  ix.clearRect(0,0,W,H);undo=[];drawBg();renderNav();
+  let url=mem.has(k)?mem.get(k):await idbGet(k);
+  if(!url&&!db){try{url=JSON.parse(localStorage.getItem('defter-p-'+k)||'null')}catch(e){}}
+  if(t!==st.tab||p!==cur())return;
+  if(url){mem.set(k,url);const img=new Image();img.onload=()=>{if(t===st.tab&&p===cur()){let w,h;if(typeof url==='string'){w=VW;h=img.height*VW/img.width}else{w=img.width/url.d;h=img.height/url.d}
+    if(w>W||h>H){W=Math.max(W,Math.ceil(w));H=Math.max(H,Math.ceil(h));sizeCanvas(ink,W,H);sizeCanvas(tmp,W,H)}ix.clearRect(0,0,W,H);ix.drawImage(img,0,0,w,h)}};img.src=typeof url==='string'?url:url.u}
+}
+function boardPen(){if(btype(book(st.tab))!=='t')return;const h=st.pen.replace('#','');const L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;if(L<.4){st.pen='#ffffff';stateDirty=true}}
+async function goTab(i){if(i===st.tab)return;await savePage();st.tab=i;boardPen();artSync();stateDirty=true;renderTabs();applyTool();loadPage()}
+const maxP=(id=st.tab)=>{const b=book(id);return b&&b.pdf?b.n:PAGES};
+async function goPage(p){p=Math.max(0,Math.min(maxP()-1,p));if(p===cur()){renderNav();return}await savePage();st.pages[st.tab]=p;stateDirty=true;loadPage()}
+function renderNav(){const p=cur();$('pin').value=p+1;$('n-first').disabled=$('n-b10').disabled=$('n-prev').disabled=p===0;$('n-last').disabled=$('n-f10').disabled=$('n-next').disabled=p===maxP()-1;$('ptot').textContent=maxP();$('pin').max=maxP()}
+
+$('n-first').onclick=()=>goPage(0);$('n-b10').onclick=()=>goPage(cur()-10);$('n-prev').onclick=()=>goPage(cur()-1);
+$('n-next').onclick=()=>goPage(cur()+1);$('n-f10').onclick=()=>goPage(cur()+10);$('n-last').onclick=()=>goPage(maxP()-1);
+$('pin').addEventListener('change',()=>{const v=parseInt($('pin').value,10);if(v)goPage(v-1);else renderNav()});
+// tools
+const PT=[['pen','Tükenmez'],['kece','Keçeli kalem'],['kuru','Kuru kalem'],['pastel','Pastel boya']];
+const PV=['#111111','#5a5f66','#d62828','#f77f00','#e0b000','#2b9348','#0f9b8e','#1f4fbf','#14213d','#7b2cbf','#e5579e','#7f5539'];
+const PP=['#f4a7b9','#ffc4a8','#ffe5a0','#fff3b0','#c8e6a0','#b5ead7','#a8e0d1','#a7c7e7','#c3b1e1','#e0bbe4','#f6c6ea','#d7c4a3'];
+if(!st.ptype)st.ptype='pen';
+$('ptypes').innerHTML=PT.map(([k,n])=>`<button data-k="${k}"><canvas width="180" height="32"></canvas>${n}</button>`).join('');
+$('palv').innerHTML=PV.map(c=>`<button data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
+$('palp').innerHTML=PP.map(c=>`<button data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
+function previews(){for(const b of $('ptypes').children){const cv=b.querySelector('canvas'),c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,90,16);
+  const pts=[];for(let x=6;x<=84;x+=3)pts.push([x,8+Math.sin(x/12)*4]);penStroke(c,pts,b.dataset.k,b.dataset.k==='pastel'?5:3,st.pen,1)}}
+function openPanel(){const r=$('t-pen').getBoundingClientRect(),pp=$('penpanel');pp.style.top=Math.max(4,Math.min(innerHeight-pp.offsetHeight-8,r.top))+'px';pp.classList.add('open');previews();const pr=pp.getBoundingClientRect();pp.style.top=Math.max(4,Math.min(innerHeight-pr.height-8,r.top))+'px'}
+$('pensw').onclick=e=>{e.stopPropagation();if(st.tool!=='pen')setTool('pen');$('penpanel').classList.contains('open')?$('penpanel').classList.remove('open'):openPanel()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#penpanel,#pensw,#t-pen')&&$('penpanel').classList.contains('open')){$('penpanel').classList.remove('open');if(e.target.closest('#page'))e.stopPropagation()}},true);
+$('ptypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ptype=b.dataset.k;st.tool='pen';if(st.ptype==='pastel'&&st.size<6)st.size=10;if(st.ptype==='kuru'&&st.size<3)st.size=4;stateDirty=true;applyTool()});
+for(const id of ['palv','palp'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pen=b.dataset.c;st.tool='pen';stateDirty=true;applyTool();previews()});
+function applyTool(){
+  $('pensw').style.background=st.pen;$('t-pen').title=(PT.find(p=>p[0]===st.ptype)||PT[0])[1]+' (K) · tekrar tıkla: tür ve renk';
+  for(const b of $('ptypes').children)b.classList.toggle('on',b.dataset.k===st.ptype);
+  for(const b of document.querySelectorAll('.pal button'))b.classList.toggle('on',b.dataset.c.toLowerCase()===st.pen.toLowerCase());
+  for(const [id,t] of [['t-pen','pen'],['t-hl','hl'],['t-er','er'],['t-br','brush']])$(id).classList.toggle('on',st.tool===t);
+  $('penc').value=st.pen;$('hlc').value=st.hl;$('size').value=st.size;showSize();
+  pageEl.style.cursor=st.tool==='er'?'cell':'crosshair';
+}
+const setTool=t=>{st.tool=t;if(t==='hl'&&st.size<8)st.size=12;if(t==='pen'&&st.size>8&&(st.ptype||'pen')==='pen')st.size=2;stateDirty=true;applyTool()};
+$('t-pen').onclick=()=>{if(st.tool==='pen'){$('penpanel').classList.contains('open')?$('penpanel').classList.remove('open'):openPanel()}else setTool('pen')};$('t-hl').onclick=()=>setTool('hl');$('t-er').onclick=()=>{st.tool='er';if(st.size<8)st.size=14;stateDirty=true;applyTool()};
+$('penc').addEventListener('input',e=>{st.pen=e.target.value;st.tool='pen';stateDirty=true;applyTool();previews()});
+$('hlc').addEventListener('input',e=>{st.hl=e.target.value;st.tool='hl';stateDirty=true;applyTool()});
+function stepSize(d){st.size=Math.max(0,Math.min(60,st.size+d));stateDirty=true;$('size').value=st.size;showSize()}
+{let rt=null,ri=null;const stop=()=>{clearTimeout(rt);clearInterval(ri)};
+for(const [id,d] of [['sz-up',1],['sz-dn',-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();stepSize(d);stop();rt=setTimeout(()=>ri=setInterval(()=>stepSize(d),70),400)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stepSize(d)}})}}
+function showSize(){$('sizev').textContent=String(st.size).padStart(2,'0')}
+$('size').addEventListener('input',e=>{st.size=+e.target.value;showSize();stateDirty=true});
+function pushUndo(){undo.push(ix.getImageData(0,0,ink.width,ink.height));if(undo.length>10)undo.shift()}
+function doUndo(){const d=undo.pop();if(d&&d.width===ink.width&&d.height===ink.height){ix.putImageData(d,0,0);dirty=true}}
+$('t-undo').onclick=doUndo;
+$('t-clr').onclick=()=>dlgOpen('clr','Sayfayı temizle','Bu sayfadaki bütün yazı ve çizimler silinecek. Devam etmek için şifreyi gir.',{input:true,pin:true,ok:'Temizle',okCls:'danger'});
+function clearPage(){pushUndo();ix.clearRect(0,0,W,H);dirty=true;flash('Sayfa temizlendi')}
+// drawing
+let drawing=null;
+function pos(e){const r=pageEl.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+pageEl.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.pointerType==='mouse')return;
+  pageEl.setPointerCapture(e.pointerId);pushUndo();
+  const [x,y]=pos(e),pr=e.pointerType==='pen'&&e.pressure?e.pressure*2:1;
+  drawing={pts:[[x,y]],id:e.pointerId};
+  if(st.tool==='brush'){if(!brushStart(x,y)){drawing=null}e.preventDefault();return}
+  if(st.tool==='hl'){tx.clearRect(0,0,W,H)}
+  stroke(drawing.pts,pr);e.preventDefault();
+});
+pageEl.addEventListener('pointermove',e=>{
+  if(!drawing||e.pointerId!==drawing.id)return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  const np=(evs.length?evs:[e]).map(pos);for(const q of np)drawing.pts.push(q);
+  if(st.tool==='brush'){brushMove(np);return}
+  const pr=e.pointerType==='pen'&&e.pressure?e.pressure*2:1;
+  if(st.tool==='hl'){tx.clearRect(0,0,W,H);stroke(drawing.pts,1)}else stroke(drawing.pts.slice(-evs.length-1),pr);
+});
+function end(e){
+  if(!drawing||(e&&e.pointerId!==drawing.id))return;
+  if(st.tool==='brush'){brushEnd();drawing=null;dirty=true;return}
+  if(st.tool==='hl'){ix.save();ix.globalAlpha=.4;ix.globalCompositeOperation=btype(book(st.tab))==='t'?'screen':'multiply';ix.drawImage(tmp,0,0,W,H);ix.restore();tx.clearRect(0,0,W,H)}
+  drawing=null;dirty=true;
+}
+pageEl.addEventListener('pointerup',end);pageEl.addEventListener('pointercancel',end);
+function hash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
+function penStroke(c,pts,type,w,col,pr){
+  if(type==='chalk'){c.save();c.fillStyle=col;const seg=pts.length===1?[[pts[0],pts[0]]]:pts.slice(1).map((q,i)=>[pts[i],q]);
+    for(const [a,b] of seg){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L));for(let i=0;i<n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,k=Math.max(3,Math.round(w*1.3));
+      for(let j=0;j<k;j++){const ang=Math.random()*6.283,rad=Math.sqrt(Math.random())*w/2,px=x+Math.cos(ang)*rad,py=y+Math.sin(ang)*rad;if(hash(px*.9,py*.9)<.3)continue;c.globalAlpha=.35+Math.random()*.5;const d=.8+Math.random()*1.2;c.fillRect(px-d/2,py-d/2,d,d)}}}
+    c.restore();return}
+  if(type==='kuru'||type==='pastel'){const P=type==='pastel';w=w*(P?1.6:1)*(P?1:pr);c.save();c.fillStyle=col;
+    const seg=pts.length===1?[[pts[0],pts[0]]]:pts.slice(1).map((q,i)=>[pts[i],q]);
+    for(const [a,b] of seg){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/(P?1.5:1)));
+      for(let i=0;i<n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,k=Math.max(2,Math.round(w*(P?1.1:.9)));
+        for(let j=0;j<k;j++){const ang=Math.random()*6.283,rad=Math.sqrt(Math.random())*w/2,px=x+Math.cos(ang)*rad,py=y+Math.sin(ang)*rad;
+          const g=hash(px*(P?.5:1.3),py*(P?.5:1.3));if(g<(P?.22:.32))continue;
+          c.globalAlpha=P?.14+Math.random()*.14:.35+Math.random()*.35;const d=P?1.2+Math.random()*2.2:.7+Math.random()*.9;c.fillRect(px-d/2,py-d/2,d,d)}}}
+    c.restore();return}
+  c.save();c.lineCap=c.lineJoin='round';c.strokeStyle=col;
+  c.lineWidth=type==='kece'?Math.max(1.5,w*1.5):w*pr;
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  if(pts.length===1)c.lineTo(pts[0][0]+.1,pts[0][1]+.1);
+  else for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];c.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2)}
+  if(pts.length>1){const l=pts[pts.length-1];c.lineTo(l[0],l[1])}
+  c.stroke();c.restore()}
+function stroke(pts,pr){
+  if(st.tool==='pen'){const chalk=btype(book(st.tab))==='t';penStroke(ix,pts,chalk&&(st.ptype||'pen')!=='pastel'?'chalk':st.ptype||'pen',Math.max(.5,st.size)*(chalk?1.6:1),st.pen,pr);return}
+  const c=st.tool==='hl'?tx:ix;c.save();c.lineCap=c.lineJoin=st.tool==='hl'?'butt':'round';
+  if(st.tool==='hl'){c.lineCap='square';c.lineJoin='round'}
+  c.lineWidth=Math.max(.5,st.size)*(st.tool==='pen'?pr:1)*(st.tool==='er'?1.5:1);
+  c.strokeStyle=st.tool==='pen'?st.pen:st.tool==='hl'?st.hl:'#000';
+  if(st.tool==='er')c.globalCompositeOperation='destination-out';
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  if(pts.length===1)c.lineTo(pts[0][0]+.1,pts[0][1]+.1);
+  else for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];c.quadraticCurveTo(x0,y0,(x0+x1)/2,(y0+y1)/2)}
+  if(pts.length>1){const l=pts[pts.length-1];c.lineTo(l[0],l[1])}
+  c.stroke();c.restore();
+}
+// save
+let tt;
+function flash(msg,bg){const t=$('toast');t.textContent=msg;t.style.background=bg||'#2e9e5b';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1300)}
+function stamp(){const d=new Date();$('status').textContent='Son kayıt '+d.toLocaleTimeString('tr-TR')}
+async function saveAll(manual){
+  const had=dirty||stateDirty;await savePage();st.saved=Date.now();saveState();
+  if(had||manual)stamp();if(manual)flash('Kaydedildi');
+}
+$('savebtn').onclick=()=>saveAll(true);
+$('t-fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){flash('Tam ekran için F11 tuşuna basın','#b8504a')}};
+document.addEventListener('fullscreenchange',()=>$('t-fs').classList.toggle('on',!!document.fullscreenElement));
+setInterval(()=>{if(!drawing&&(dirty||stateDirty))saveAll(false)},1000);
+addEventListener('visibilitychange',()=>{if(document.hidden)saveAll(false)});
+addEventListener('pagehide',()=>{if(dirty){try{const k=key(st.tab,cur());const u=isBlank()?null:{u:ink.toDataURL(),d:DPR};idbPut(k,u)}catch(e){}}saveState()});
+// rename dialog
+let renIdx=0;
+let dlgMode='ren';
+const PIN='1453';
+function dlgOpen(mode,h,ptext,{input=false,kind=false,ok='Kaydet',okCls='',val='',pin=false}={}){dlgMode=mode;$('dlgi').type=pin?'password':'text';$('dlgi').inputMode=pin?'numeric':'text';$('dlgi').placeholder=pin?'Şifre':'Örn. Matematik';$('dlgi').autocomplete=pin?'off':'off';$('dlgerr').textContent='';if($('dlgdl'))$('dlgdl').style.display=mode==='share'?'':'none';$('dlgh').textContent=h;$('dlgp').textContent=ptext;$('dlgi').style.display=input?'':'none';$('dlgi').value=val;$('dlgk').style.display=kind?'':'none';$('dlgok').textContent=ok;$('dlgok').className=okCls;$('dlg').classList.add('open');setTimeout(()=>(input?$('dlgi'):$('dlgok')).focus(),30)}
+function openRename(i){renIdx=i;const b=book(i);dlgOpen('ren','Ders adı',b.def+' defterine bir ders adı yaz. Boş bırakırsan varsayılan ad kullanılır.',{input:true,val:b.name})}
+$('rename').onclick=()=>openRename(st.tab);
+$('dlgc').onclick=()=>$('dlg').classList.remove('open');
+$('dlgf').addEventListener('submit',e=>{e.preventDefault();
+  if((dlgMode==='del'||dlgMode==='clr')&&$('dlgi').value!==PIN){$('dlgerr').textContent='Şifre yanlış.';$('dlgi').value='';$('dlgi').focus();return}
+  $('dlg').classList.remove('open');
+  if(dlgMode==='ren'){book(renIdx).name=$('dlgi').value.trim();stateDirty=true;renderTabs()}
+  else if(dlgMode==='add')addBook($('dlgf').kd.value,$('dlgi').value.trim());
+  else if(dlgMode==='del')delBook(st.tab);
+  else if(dlgMode==='clr')clearPage();
+  else if(dlgMode==='share')sharePdf();});
+// add / delete
+$('addbtn').onclick=()=>dlgOpen('add','Defter ekle','Defter türünü seç ve istersen bir ders adı yaz. Yeni defter 300 sayfa olur.',{input:true,kind:true,ok:'Ekle'});
+const TN={k:'Kareli',c:'Çizgili',s:'Saman kâğıdı',m:'Parşömen',x:'Teksir kâğıdı',t:'Kara tahta',w:'Beyaz kâğıt',v:'Tuval',r:'Resim kâğıdı',p:'PDF'};
+async function addBook(t,name){await savePage();const id=st.nextId++;let n=st.books.filter(b=>btype(b)===t).length+1,def;
+  while(st.books.some(b=>b.def===(def=TN[t]+' '+n)))n++;
+  st.books.push({id,k:t==='k',t,def,name,art:t==='v'||t==='r'});st.tab=id;boardPen();setTimeout(()=>{artSync();if(book(id).art)openBrush()},0);st.pages[id]=0;stateDirty=true;saveState();renderTabs();loadPage();flash('Defter eklendi')}
+$('delbtn').onclick=()=>{if(activeBooks().length<=1){flash('Son defter silinemez','#b8504a');return}
+  dlgOpen('del','Defteri sil','"'+nameOf(st.tab)+'" defteri ve içindeki bütün sayfalar kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek için şifreyi gir.',{input:true,pin:true,ok:'Sil',okCls:'danger'})};
+async function delBook(id){const i=st.books.findIndex(b=>b.id===id);if(i<0||activeBooks().length<=1)return;
+  dirty=false;st.books.splice(i,1);delete st.pages[id];pdfDocs.delete(id);
+  for(let p=0;p<PAGES;p++){const k=key(id,p);mem.delete(k);try{localStorage.removeItem('defter-p-'+k)}catch(e){}}
+  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete('pdf-'+id)}catch(e){}}
+  const act=activeBooks();st.tab=(act[Math.min(i,act.length-1)]||act[0]).id;stateDirty=true;saveState();renderTabs();artSync();loadPage();updArch();flash('Defter silindi')}
+// PDF
+let pdfBlob=null,pdfName='';
+function loadJsPdf(){if(window.jspdf)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('jsPDF yüklenemedi'));document.head.appendChild(sc)})}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+async function pageData(id,p){const k=key(id,p);let u=mem.has(k)?mem.get(k):await idbGet(k);if(!u&&!db){try{u=JSON.parse(localStorage.getItem('defter-p-'+k)||'null')}catch(e){}}return u}
+$('pdfbtn').onclick=async()=>{
+  const id=st.tab,b=book(id);$('busy').classList.add('open');$('busyt').textContent='PDF hazırlanıyor…';
+  try{await savePage();await loadJsPdf();
+    const pages=[];for(let p=0;p<maxP(id);p++){const u=await pageData(id,p);if(u||(b.pdf&&b.n<=300))pages.push([p,u])}
+    if(!pages.length)pages.push([cur(),null]);
+    const {jsPDF}=window.jspdf;let doc=null;const c=document.createElement('canvas'),x=c.getContext('2d');
+    for(let n=0;n<pages.length;n++){const [p,u]=pages[n];$('busyt').textContent='PDF hazırlanıyor… '+(n+1)+' / '+pages.length;
+      let img=null,w=VW,h=VH;if(u){img=await loadImg(typeof u==='string'?u:u.u);if(typeof u==='string'){h=img.height*VW/img.width}else{w=img.width/u.d;h=img.height/u.d}}
+      const bgi=b.pdf?await bgImg(id,p,true):null;w=Math.max(w,VW);h=Math.max(h,VH);const sc=2;c.width=Math.round(w*sc);c.height=Math.round(h*sc);x.setTransform(sc,0,0,sc,0,0);
+      drawBgOn(x,w,h,b,p,bgi);if(img)x.drawImage(img,0,0,typeof u==='string'?VW:img.width/u.d,typeof u==='string'?img.height*VW/img.width:img.height/u.d);
+      const o=w>h?'l':'p';if(!doc)doc=new jsPDF({unit:'px',format:[w,h],orientation:o,hotfixes:['px_scaling'],compress:true});else doc.addPage([w,h],o);
+      doc.addImage(c.toDataURL('image/jpeg',.85),'JPEG',0,0,w,h)}
+    pdfBlob=doc.output('blob');pdfName=(nameOf(id).replace(/[\\/:*?"<>|]/g,'').trim()||'defter')+'.pdf';
+    $('busy').classList.remove('open');
+    dlgOpen('share','PDF hazır',pdfName+' · '+pages.length+' sayfa ('+(pdfBlob.size/1048576).toFixed(1)+' MB). '+(b.pdf&&b.n<=300?'Bütün sayfalar eklendi.':'Sadece üzerinde çizim olan sayfalar eklendi.'),{ok:'Paylaş',okCls:'pri'});
+    if(!$('dlgdl')){const d=document.createElement('button');d.type='button';d.id='dlgdl';d.textContent='İndir';d.onclick=()=>{$('dlg').classList.remove('open');downloadPdf()};$('dlgrow').insertBefore(d,$('dlgok'))}
+  }catch(e){$('busy').classList.remove('open');flash('PDF oluşturulamadı: '+(e.message||e),'#b8504a')}
+};
+// PDF import
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};sc.onerror=()=>rej(new Error('PDF okuyucu yüklenemedi'));document.head.appendChild(sc)})}
+$('impbtn').onclick=()=>{$('impf').value='';$('impf').click()};
+$('impf').addEventListener('change',async()=>{const f=$('impf').files[0];if(!f)return;
+  $('busy').classList.add('open');$('busyt').textContent='PDF açılıyor…';
+  try{if(!db)throw new Error('tarayıcı depolaması kullanılamıyor');await savePage();await loadPdfJs();$('busyt').textContent='PDF okunuyor…';const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    const n=pdf.numPages,id=st.nextId++;pdfDocs.set(id,Promise.resolve(pdf));
+    if(!await idbPut('pdf-'+id,await f.arrayBuffer()))throw new Error('depolama alanı yetersiz');
+    const def=f.name.replace(/\.pdf$/i,'').slice(0,40)||'PDF';
+    st.books.push({id,k:false,pdf:true,n,def,name:''});st.tab=id;st.pages[id]=0;stateDirty=true;saveState();renderTabs();applyTool();loadPage();
+    $('busy').classList.remove('open');flash('PDF eklendi: '+n+' sayfa');
+  }catch(e){$('busy').classList.remove('open');flash('PDF eklenemedi: '+(e.message||e),'#b8504a')}});
+async function sharePdf(){if(!pdfBlob)return;const f=new File([pdfBlob],pdfName,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:pdfName});return}}catch(e){if(e&&e.name==='AbortError')return}
+  flash('Bu tarayıcı paylaşmayı desteklemiyor, PDF indiriliyor','#b8504a');downloadPdf()}
+async function downloadPdf(){if(!pdfBlob)return;
+  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){await d.save({filename:pdfName,data:pdfBlob});flash('PDF kaydedildi');return}}}catch(e){if(e&&e.code==='declined')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(pdfBlob);a.download=pdfName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);flash('PDF indirildi')}catch(e){flash('İndirme engellendi','#b8504a')}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ===== calculator engine =====
+function fact(n){if(n<0||n%1||n>170)return NaN;let r=1;for(let k=2;k<=n;k++)r*=k;return r}
+function gcd(a,b){a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b]}return a}
+const CF={sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,asinh:1,acosh:1,atanh:1,sqrt:1,cbrt:1,ln:1,log:1,exp:1,abs:1,floor:1,ceil:1,round:1,int:1,frac:1,min:1,max:1,rand:1,fact:1,gcd:1,lcm:1,sign:1,nPr:1,nCr:1,log2:1};
+const INFIX={nPr:1,nCr:1,mod:1,root:1};
+function compileExpr(src,opt={}){
+  const T=[];let s=src.replace(/[−–]/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,' pi ');
+  while(s.length){const w=s.match(/^\s+/);if(w){s=s.slice(w[0].length);continue}
+    let m=s.match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);if(m){T.push({t:'n',v:parseFloat(m[0])});s=s.slice(m[0].length);continue}
+    m=s.match(/^[A-Za-z_Ͱ-Ͽ][A-Za-z0-9_Ͱ-Ͽ₀-₉]*/);if(m){T.push({t:'i',v:m[0]});s=s.slice(m[0].length);continue}
+    if('+-*/^(),!%'.includes(s[0])){T.push({t:'o',v:s[0]});s=s.slice(1);continue}
+    throw new Error('Tanınmayan karakter: '+s[0])}
+  let i=0;const vars=new Set();const pk=()=>T[i],isO=v=>T[i]&&T[i].t==='o'&&T[i].v===v,isI=v=>T[i]&&T[i].t==='i'&&T[i].v===v;
+  const D=()=>opt.deg?(typeof opt.deg==='function'?opt.deg():true):false;
+  const tr=x=>D()?x*Math.PI/180:x,itr=x=>D()?x*180/Math.PI:x,cl=x=>Math.abs(x)<1e-14?0:x;
+  const FN={sin:x=>cl(Math.sin(tr(x))),cos:x=>cl(Math.cos(tr(x))),tan:x=>{if(D()&&Math.abs(((x%180)+180)%180-90)<1e-12)return NaN;return cl(Math.tan(tr(x)))},
+    asin:x=>itr(Math.asin(x)),acos:x=>itr(Math.acos(x)),atan:x=>itr(Math.atan(x)),sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,asinh:Math.asinh,acosh:Math.acosh,atanh:Math.atanh,
+    sqrt:Math.sqrt,cbrt:Math.cbrt,ln:Math.log,log:(a,b)=>b===undefined?Math.log10(a):Math.log(b)/Math.log(a),log2:Math.log2,exp:Math.exp,abs:Math.abs,floor:Math.floor,ceil:Math.ceil,
+    round:(x,d=0)=>Math.round(x*10**d)/10**d,int:Math.trunc,frac:x=>x-Math.trunc(x),min:Math.min,max:Math.max,rand:()=>Math.random(),fact,gcd,lcm:(a,b)=>Math.abs(a*b)/gcd(a,b),sign:Math.sign,
+    nPr:(n,r)=>fact(n)/fact(n-r),nCr:(n,r)=>fact(n)/(fact(r)*fact(n-r))};
+  const startsPrim=()=>{const t=pk();return t&&(t.t==='n'||(t.t==='i'&&!INFIX[t.v])||(t.t==='o'&&t.v==='('))};
+  function add(){let a=mul();for(;;){if(isO('+')){i++;const l=a,r=mul();a=s=>l(s)+r(s)}else if(isO('-')){i++;const l=a,r=mul();a=s=>l(s)-r(s)}else return a}}
+  function mul(){let a=comb();for(;;){if(isO('*')){i++;const l=a,r=comb();a=s=>l(s)*r(s)}else if(isO('/')){i++;const l=a,r=comb();a=s=>l(s)/r(s)}
+    else if(isI('mod')){i++;const l=a,r=comb();a=s=>{const x=l(s),y=r(s);return x-y*Math.floor(x/y)}}
+    else if(startsPrim()){const l=a,r=comb();a=s=>l(s)*r(s)}else return a}}
+  function comb(){let a=una();for(;;){if(isI('nPr')||isI('nCr')){const f=FN[T[i++].v],l=a,r=una();a=s=>f(l(s),r(s))}else return a}}
+  function una(){if(isO('-')){i++;const a=una();return s=>-a(s)}if(isO('+')){i++;return una()}return pw()}
+  function pw(){const b=post();if(isO('^')){i++;const e=una();return s=>Math.pow(b(s),e(s))}if(isI('root')){i++;const x=una();return s=>{const n=b(s),v=x(s);return v<0&&Math.abs(n%2)===1?-Math.pow(-v,1/n):Math.pow(v,1/n)}}return b}
+  function post(){let a=prim();for(;;){if(isO('!')){i++;const l=a;a=s=>fact(l(s))}else if(isO('%')){i++;const l=a;a=s=>l(s)/100}else return a}}
+  function prim(){const t=T[i++];if(!t)throw new Error('Eksik ifade');
+    if(t.t==='n'){const v=t.v;return()=>v}
+    if(t.t==='o'&&t.v==='('){const a=add();if(isO(')'))i++;else if(i<T.length)throw new Error('Parantez hatası');return a}
+    if(t.t==='i'){const n=t.v;
+      if(FN[n]&&!(opt.vars&&n in opt.vars)){const f=FN[n];
+        if(isO('(')){i++;const args=[];if(!isO(')')){args.push(add());while(isO(',')){i++;args.push(add())}}if(isO(')'))i++;return s=>f(...args.map(g=>g(s)))}
+        if(n==='rand')return()=>Math.random();const a=pw();return s=>f(a(s))}
+      if(n==='pi')return()=>Math.PI;if(n==='e')return()=>Math.E;
+      vars.add(n);return s=>{if(s&&n in s&&s[n]!==undefined&&s[n]!==null)return s[n];throw new Error('Bilinmeyen: '+n)}}
+    throw new Error('Beklenmeyen: '+t.v)}
+  const f=add();if(i<T.length)throw new Error('Fazla ifade');f.vars=vars;return f}
+function fmtNum(v,dig=10){if(typeof v!=='number'||isNaN(v))return 'Tanımsız';if(!isFinite(v))return v>0?'∞':'−∞';if(Object.is(v,-0)||Math.abs(v)<1e-15)v=0;
+  const a=Math.abs(v);let t;if(a!==0&&(a>=1e12||a<1e-6))t=v.toExponential(dig-1).replace(/\.?0+e/,'e').replace('e+','e').replace(/e(-?\d+)/,'×10^$1');else t=String(+v.toPrecision(dig));return t.replace(/-/g,'−')}
+const numIn=s=>{const t=String(s).trim().replace(',','.');if(!t)return NaN;try{return compileExpr(t)({})}catch(e){return NaN}};
+
+// ===== calculator UI =====
+const cs=Object.assign({M:0,A:0,B:0,C:0,D:0,ans:0,deg:true,hist:[],mode:'calc'},st.calc||{});st.calc=cs;
+let ct=[],shift=false,hyp=false,sto=false,justEq=false;
+const KEYS=[['SHIFT','md'],['HYP','md'],['DEG','md'],['MC','mm'],['MR','mm'],['M+','mm'],
+ ['sin','fn'],['cos','fn'],['tan','fn'],['ln','fn'],['log','fn'],['π','fn'],
+ ['x²','fn'],['xʸ','fn'],['√','fn'],['x!','fn'],['(','op'],[')','op'],
+ ['nPr','fn'],['nCr','fn'],['mod','fn'],['|x|','fn'],['1/x','fn'],['e','fn'],
+ ['STO','mm'],['A','vr'],['B','vr'],['C','vr'],['D','vr'],['Ans','fn'],
+ ['7'],['8'],['9'],['⌫','op'],['AC','cl'],['M−','mm'],
+ ['4'],['5'],['6'],['×','op'],['÷','op'],['Ran#','fn'],
+ ['1'],['2'],['3'],['+','op'],['−','op'],['%','op'],
+ ['0'],['.'],['EXP','fn'],['(−)','fn'],['=','eq']];
+// key -> [display token, ascii]
+function keyTok(k){
+  const H=hyp,S=shift;
+  const trig=n=>H?(S?[n+'h⁻¹(',' a'+n+'h(']:[n+'h(',' '+n+'h(']):(S?[n+'⁻¹(',' a'+n+'(']:[n+'(',' '+n+'(']);
+  switch(k){case 'sin':case 'cos':case 'tan':return trig(k);
+    case 'ln':return S?['e^(',' e^(']:['ln(',' ln('];case 'log':return S?['10^(','10^(']:['log(',' log('];
+    case 'x²':return S?['³','^3']:['²','^2'];case 'xʸ':return S?['ˣ√',' root ']:['^','^'];case '√':return S?['∛(',' cbrt(']:['√(',' sqrt('];
+    case 'x!':return['!','!'];case 'nPr':return['P',' nPr '];case 'nCr':return['C',' nCr '];case 'mod':return[' mod ',' mod '];case '|x|':return['Abs(',' abs('];
+    case '1/x':return['⁻¹','^(-1)'];case 'π':return['π',' pi '];case 'e':return['e',' e '];case 'Ans':return['Ans',' Ans '];case 'Ran#':return['Ran#',' rand() '];
+    case 'EXP':return['ᴇ','e'];case '(−)':return['−','-'];case '×':return['×','*'];case '÷':return['÷','/'];case '−':return['−','-'];case 'MR':return['M',' M '];
+    case 'A':case 'B':case 'C':case 'D':return[k,' '+k+' '];default:return[k,k]}}
+function labelOf(k){if(k==='DEG')return cs.deg?'DEG':'RAD';if(['sin','cos','tan'].includes(k))return k+(hyp?'h':'')+(shift?'⁻¹':'');
+  if(shift){const m={'ln':'eˣ','log':'10ˣ','x²':'x³','xʸ':'ˣ√y','√':'∛'};if(m[k])return m[k]}return k}
+$('ckeys').innerHTML=KEYS.map(([l,c=''])=>`<button class="${c}" data-k="${l}"></button>`).join('');
+function cshow(){for(const b of $('ckeys').children){b.textContent=labelOf(b.dataset.k);b.classList.toggle('lit',(b.dataset.k==='SHIFT'&&shift)||(b.dataset.k==='HYP'&&hyp)||(b.dataset.k==='STO'&&sto))}
+  $('cdis').textContent=justEq?fmtNum(cs.ans):(ct.map(t=>t[0]).join('')||'0');
+  $('cind').textContent=[shift?'S':'',hyp?'HYP':'',cs.deg?'DEG':'RAD',sto?'STO→':'',cs.M?'M':''].filter(Boolean).join('  ')}
+function evalTokens(){const src=ct.map(t=>t[1]).join('');const f=compileExpr(src,{deg:()=>cs.deg,vars:{Ans:1,M:1,A:1,B:1,C:1,D:1}});return f({Ans:cs.ans,M:cs.M,A:cs.A,B:cs.B,C:cs.C,D:cs.D})}
+function curVal(){if(justEq||!ct.length)return cs.ans;return evalTokens()}
+function cpress(k){
+  try{
+  if(sto){if(['A','B','C','D','MR'].includes(k)){const v=curVal(),n=k==='MR'?'M':k;cs[n]=v;$('cexp').textContent=fmtNum(v)+' → '+n;sto=false;stateDirty=true;cshow();return}sto=false}
+  if(k==='SHIFT'){shift=!shift;cshow();return}if(k==='HYP'){hyp=!hyp;cshow();return}
+  if(k==='DEG'){cs.deg=!cs.deg;stateDirty=true;cshow();return}
+  if(k==='STO'){sto=true;cshow();return}
+  if(k==='MC'){cs.M=0;stateDirty=true;$('cexp').textContent='Hafıza temizlendi';cshow();return}
+  if(k==='M+'||k==='M−'){const v=curVal();cs.M+=(k==='M+'?v:-v);if(!justEq&&ct.length){cs.ans=v;justEq=true}stateDirty=true;$('cexp').textContent='M = '+fmtNum(cs.M);cshow();return}
+  if(k==='AC'){ct=[];justEq=false;$('cexp').textContent='';shift=hyp=false;cshow();return}
+  if(k==='⌫'){if(justEq){ct=[];justEq=false}else ct.pop();cshow();return}
+  if(k==='='){if(!ct.length)return;const v=evalTokens();if(typeof v!=='number'||!isFinite(v))throw new Error('Matematik hatası');const ex=ct.map(t=>t[0]).join('');
+    $('cexp').textContent=ex+' =';cs.ans=v;cs.hist.unshift({e:ex,r:v});cs.hist=cs.hist.slice(0,50);stateDirty=true;justEq=true;shift=hyp=false;cshow();return}
+  const tk=keyTok(k);if(justEq){justEq=false;ct=[];if(['xʸ','x²','x!','%','×','÷','+','−','nPr','nCr','mod','1/x'].includes(k))ct=[['Ans',' Ans ']]}
+  ct.push(tk);shift=false;hyp=false;cshow();
+  }catch(e){$('cexp').textContent=(ct.map(t=>t[0]).join('')||'')+'  ⚠ '+(e.message||'Hatalı işlem');sto=false;cshow()}}
+$('ckeys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cpress(b.dataset.k)});
+$('cput').onclick=()=>{const t=justEq?(($('cexp').textContent||'').replace(/ =$/,' = ')+fmtNum(cs.ans)):(ct.map(x=>x[0]).join(''));if(t.trim())startPlace(t.trim())};
+$('ccopy').onclick=()=>copyText(justEq?fmtNum(cs.ans).replace('×10^','e'):$('cdis').textContent);
+// tabs
+const CMODES=[['calc','Hesap'],['stat','İstat'],['eq','Denklem'],['base','Taban'],['form','Formül'],['graph','Grafik'],['hist','Geçmiş']];
+$('ctabs').innerHTML=CMODES.map(([k,n])=>`<button data-m="${k}">${n}</button>`).join('');
+function setMode(m){cs.mode=m;stateDirty=true;for(const b of $('ctabs').children)b.classList.toggle('on',b.dataset.m===m);for(const p of document.querySelectorAll('.cpane'))p.hidden=p.id!=='cp-'+m;if(m==='hist')renderHist();if(m==='graph')drawGraph();if(m==='form')renderForm()}
+$('ctabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+// history
+function renderHist(){const h=cs.hist;$('cp-hist').innerHTML=h.length?'<div class="hl">'+h.map((x,i)=>`<button data-i="${i}"><span>${esc(x.e)} =</span><b>${esc(fmtNum(x.r))}</b></button>`).join('')+'</div><button class="cbtn" id="hclr">Geçmişi temizle</button>':'<p class="cnote">Henüz hesap yok.</p>'}
+$('cp-hist').addEventListener('click',e=>{if(e.target.id==='hclr'){cs.hist=[];stateDirty=true;renderHist();return}const b=e.target.closest('button[data-i]');if(!b)return;const x=cs.hist[+b.dataset.i];cs.ans=x.r;justEq=true;$('cexp').textContent=x.e+' =';setMode('calc');cshow()});
+// statistics
+function parseList(t){return t.split(/[\s;]+/).filter(Boolean).map(v=>numIn(v))}
+function quant(a,q){const p=(a.length-1)*q,lo=Math.floor(p),hi=Math.ceil(p);return a[lo]+(a[hi]-a[lo])*(p-lo)}
+$('sgo').onclick=()=>{const X=parseList($('sx').value),Y=parseList($('sy').value),out=[];
+  if(!X.length||X.some(isNaN)){$('sout').innerHTML='<p class="cnote">x değerlerini boşlukla ayırarak girin, örn: 12 15,5 18</p>';return}
+  const n=X.length,sum=a=>a.reduce((p,c)=>p+c,0),sx=sum(X),mx=sx/n,sxx=sum(X.map(v=>v*v)),vx=sum(X.map(v=>(v-mx)**2)),srt=[...X].sort((a,b)=>a-b);
+  const freq={};X.forEach(v=>freq[v]=(freq[v]||0)+1);const mf=Math.max(...Object.values(freq)),modes=mf>1?Object.keys(freq).filter(k=>freq[k]===mf):[];
+  out.push(['n',n],['Σx',sx],['Σx²',sxx],['x̄ (ortalama)',mx],['σx (anakütle)',Math.sqrt(vx/n)],['sx (örneklem)',n>1?Math.sqrt(vx/(n-1)):NaN],['Varyans σ²',vx/n],['Medyan',quant(srt,.5)],['Q1',quant(srt,.25)],['Q3',quant(srt,.75)],['Min',srt[0]],['Max',srt[n-1]],['Açıklık',srt[n-1]-srt[0]]);
+  if(X.every(v=>v>0))out.push(['Geometrik ort.',Math.exp(sum(X.map(Math.log))/n)],['Harmonik ort.',n/sum(X.map(v=>1/v))]);
+  let html='';
+  if(Y.length){if(Y.length!==n||Y.some(isNaN)){html+='<p class="cnote">y değerlerinin sayısı x ile aynı olmalı.</p>'}else{
+    const sy=sum(Y),my=sy/n,sxy=sum(X.map((v,i)=>v*Y[i])),cxy=sum(X.map((v,i)=>(v-mx)*(Y[i]-my))),vy=sum(Y.map(v=>(v-my)**2)),b=cxy/vx,a=my-b*mx,r=cxy/Math.sqrt(vx*vy);
+    out.push(['Σy',sy],['ȳ',my],['σy',Math.sqrt(vy/n)],['Σxy',sxy],['Regresyon a (kesen)',a],['Regresyon b (eğim)',b],['r (korelasyon)',r],['r²',r*r]);
+    html+=`<p class="cnote">Doğru: ŷ = ${esc(fmtNum(a))} + ${esc(fmtNum(b))}·x</p>`;$('sout').dataset.a=a;$('sout').dataset.b=b}}
+  $('sout').innerHTML='<table class="ct">'+out.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(fmtNum(v))}</td></tr>`).join('')+'</table>'+html+(Y.length===n?'<div class="crow">x = <input id="spx" inputmode="decimal"> <button class="cbtn" id="spgo">ŷ tahmin</button> <b id="spy"></b></div>':'')};
+$('sout').addEventListener('click',e=>{if(e.target.id==='spgo'){const x=numIn($('spx').value),a=+$('sout').dataset.a,b=+$('sout').dataset.b;$('spy').textContent='ŷ = '+fmtNum(a+b*x)}});
+// equation solver
+const EQT={q:['ax² + bx + c = 0',['a','b','c']],c3:['ax³ + bx² + cx + d = 0',['a','b','c','d']],c4:['ax⁴ + bx³ + cx² + dx + e = 0',['a','b','c','d','e']],s2:['2 bilinmeyenli sistem',['a₁','b₁','c₁','a₂','b₂','c₂']],s3:['3 bilinmeyenli sistem',['a₁','b₁','c₁','d₁','a₂','b₂','c₂','d₂','a₃','b₃','c₃','d₃']]};
+$('etype').innerHTML=Object.entries(EQT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+function renderEq(){const k=$('etype').value,[t,v]=EQT[k];let h='';
+  if(k==='s2')h='<p class="cnote">a₁x + b₁y = c₁<br>a₂x + b₂y = c₂</p>';else if(k==='s3')h='<p class="cnote">a₁x + b₁y + c₁z = d₁ (3 satır)</p>';
+  const cols=k==='s2'?3:k==='s3'?4:v.length;$('ein').style.gridTemplateColumns=`repeat(${Math.min(cols,5)},minmax(0,1fr))`;
+  $('ein').innerHTML=v.map(n=>`<label>${n}<input data-n="${n}" inputmode="decimal"></label>`).join('');$('enote').innerHTML=h;$('eout').innerHTML=''}
+$('etype').onchange=renderEq;
+const C={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],mul:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],div:(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]}};
+function polyRoots(co){while(co.length&&Math.abs(co[0])<1e-300)co.shift();const n=co.length-1;if(n<1)return null;const a=co.map(c=>c/co[0]);
+  let z=Array.from({length:n},(_,k)=>{let p=[1,0];for(let j=0;j<k;j++)p=C.mul(p,[.4,.9]);return p});
+  const ev=x=>{let r=[1,0];for(let i=1;i<=n;i++)r=C.add(C.mul(r,x),[a[i],0]);return r};
+  for(let it=0;it<2000;it++){let mx=0;z=z.map((zi,i)=>{let d=[1,0];z.forEach((zj,j)=>{if(j!==i)d=C.mul(d,C.sub(zi,zj))});const nz=C.sub(zi,C.div(ev(zi),d));mx=Math.max(mx,Math.hypot(nz[0]-zi[0],nz[1]-zi[1]));return nz});if(mx<1e-15)break}
+  return z.map(([r,i])=>[Math.abs(r)<1e-12?0:r,Math.abs(i)<1e-9*Math.max(1,Math.abs(r))?0:i]).sort((p,q)=>p[1]-q[1]||p[0]-q[0])}
+const fmtC=([r,i])=>i===0?fmtNum(r):(r===0?'':fmtNum(r)+(i<0?' − ':' + '))+(r===0&&i<0?'−':'')+(Math.abs(i)===1?'':fmtNum(Math.abs(i)))+'i';
+function gauss(M){const n=M.length;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
+  for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])}
+$('ego').onclick=()=>{const k=$('etype').value,v=[...$('ein').querySelectorAll('input')].map(x=>x.value.trim()===''?0:numIn(x.value));
+  if(v.some(isNaN)){$('eout').innerHTML='<p class="cnote">Katsayılar sayı olmalı.</p>';return}let h='';
+  if(k==='s2'||k==='s3'){const n=k==='s2'?2:3,M=[];for(let r=0;r<n;r++)M.push(v.slice(r*(n+1),r*(n+1)+n+1));
+    const det=n===2?M[0][0]*M[1][1]-M[0][1]*M[1][0]:M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+    const sol=gauss(M.map(r=>[...r]));h=sol?['x','y','z'].slice(0,n).map((nm,i)=>`<tr><td>${nm}</td><td>${esc(fmtNum(sol[i]))}</td></tr>`).join(''):'<tr><td colspan="2">Tek çözüm yok (det = 0)</td></tr>';
+    h='<table class="ct">'+h+`<tr><td>det</td><td>${esc(fmtNum(det))}</td></tr></table>`}
+  else{if(v[0]===0){$('eout').innerHTML='<p class="cnote">a sıfır olamaz.</p>';return}const R=polyRoots([...v]);
+    h='<table class="ct">'+R.map((z,i)=>`<tr><td>x${'₁₂₃₄₅'[i]}</td><td>${esc(fmtC(z))}</td></tr>`).join('');
+    if(k==='q'){const D=v[1]*v[1]-4*v[0]*v[2];h+=`<tr><td>Δ</td><td>${esc(fmtNum(D))}</td></tr><tr><td>Tepe</td><td>(${esc(fmtNum(-v[1]/(2*v[0])))} , ${esc(fmtNum(v[2]-v[1]*v[1]/(4*v[0])))})</td></tr>`}h+='</table>'}
+  $('eout').innerHTML=h};
+// base-n
+$('bgo').onclick=()=>{const B={DEC:10,HEX:16,BIN:2,OCT:8};const parse=(t,b)=>{t=t.trim().replace(/\s/g,'');if(!t)return null;let neg=t.startsWith('-');if(neg)t=t.slice(1);
+    const pre={16:'0x',2:'0b',8:'0o'}[b];if(!(b===10?/^\d+$/:b===16?/^[0-9a-f]+$/i:b===2?/^[01]+$/:/^[0-7]+$/).test(t))throw 0;let v=b===10?BigInt(t):BigInt(pre+t);return neg?-v:v};
+  let a,b2;try{a=parse($('bx').value,B[$('bbase').value]);b2=parse($('by').value,B[$('bbase').value])}catch(e){$('bout').innerHTML='<p class="cnote">Sayı bu tabanda geçerli değil.</p>';return}
+  if(a===null){$('bout').innerHTML='';return}let r=a;const op=$('bop').value;
+  try{if(op!=='none'){if(op==='NOT')r=~a;else{if(b2===null)throw new Error('İkinci sayıyı girin');r={AND:a&b2,OR:a|b2,XOR:a^b2,'+':a+b2,'−':a-b2,'×':a*b2,'÷':b2===0n?(()=>{throw new Error('Sıfıra bölme')})():a/b2,MOD:a%b2,'<<':a<<b2,'>>':a>>b2}[op]}}}catch(e){$('bout').innerHTML=`<p class="cnote">${esc(e.message||'Hata')}</p>`;return}
+  const sh=(v,b)=>(v<0n?'−':'')+(v<0n?-v:v).toString(b).toUpperCase();
+  $('bout').innerHTML='<table class="ct">'+[['DEC',10],['HEX',16],['BIN',2],['OCT',8]].map(([n,b])=>`<tr><td>${n}</td><td class="mono">${esc(sh(r,b))}</td></tr>`).join('')+'</table>'};
+// formula solver
+const FS=[
+['Mekanik','Hız','v = x / t','v','x/t',[['v','hız (m/s)'],['x','yol (m)'],['t','zaman (s)']]],
+['Mekanik','Sabit ivmeli hız','v = v₀ + a·t','v','v0+a*t',[['v','son hız (m/s)'],['v0','ilk hız (m/s)'],['a','ivme (m/s²)'],['t','zaman (s)']]],
+['Mekanik','Sabit ivmeli yol','x = v₀·t + ½·a·t²','x','v0*t+0.5*a*t^2',[['x','yol (m)'],['v0','ilk hız (m/s)'],['a','ivme (m/s²)'],['t','zaman (s)']]],
+['Mekanik','Zamansız hız','v² = v₀² + 2·a·x','v','sqrt(v0^2+2*a*x)',[['v','son hız (m/s)'],['v0','ilk hız (m/s)'],['a','ivme (m/s²)'],['x','yol (m)']]],
+['Mekanik','Newton 2. yasa','F = m·a','F','m*a',[['F','kuvvet (N)'],['m','kütle (kg)'],['a','ivme (m/s²)']]],
+['Mekanik','Ağırlık','G = m·g','G','m*g',[['G','ağırlık (N)'],['m','kütle (kg)'],['g','yerçekimi (m/s²)',9.81]]],
+['Mekanik','Sürtünme','f = μ·N','f','μ*N',[['f','sürtünme (N)'],['μ','sürtünme katsayısı'],['N','tepki kuvveti (N)']]],
+['Mekanik','Momentum','p = m·v','p','m*v',[['p','momentum (kg·m/s)'],['m','kütle (kg)'],['v','hız (m/s)']]],
+['Mekanik','Kinetik enerji','Eₖ = ½·m·v²','Ek','0.5*m*v^2',[['Ek','kinetik enerji (J)'],['m','kütle (kg)'],['v','hız (m/s)']]],
+['Mekanik','Potansiyel enerji','Eₚ = m·g·h','Ep','m*g*h',[['Ep','potansiyel enerji (J)'],['m','kütle (kg)'],['g','yerçekimi (m/s²)',9.81],['h','yükseklik (m)']]],
+['Mekanik','Yay enerjisi','E = ½·k·x²','E','0.5*k*x^2',[['E','enerji (J)'],['k','yay sabiti (N/m)'],['x','uzama (m)']]],
+['Mekanik','İş','W = F·d·cos θ','W','F*d*cos(θ)',[['W','iş (J)'],['F','kuvvet (N)'],['d','yol (m)'],['θ','açı (°)',0]]],
+['Mekanik','Güç','P = W / t','P','W/t',[['P','güç (W)'],['W','iş (J)'],['t','zaman (s)']]],
+['Mekanik','Merkezcil kuvvet','F = m·v² / r','F','m*v^2/r',[['F','kuvvet (N)'],['m','kütle (kg)'],['v','hız (m/s)'],['r','yarıçap (m)']]],
+['Mekanik','Tork','τ = r·F·sin θ','τ','r*F*sin(θ)',[['τ','tork (N·m)'],['r','kol (m)'],['F','kuvvet (N)'],['θ','açı (°)',90]]],
+['Mekanik','Serbest düşme','h = ½·g·t²','h','0.5*g*t^2',[['h','yükseklik (m)'],['g','yerçekimi (m/s²)',9.81],['t','zaman (s)']]],
+['Mekanik','Eğik atış menzili','R = v₀²·sin 2θ / g','R','v0^2*sin(2*θ)/g',[['R','menzil (m)'],['v0','ilk hız (m/s)'],['θ','atış açısı (°)'],['g','yerçekimi (m/s²)',9.81]]],
+['Mekanik','Basit sarkaç','T = 2π·√(L / g)','T','2*pi*sqrt(L/g)',[['T','periyot (s)'],['L','ip uzunluğu (m)'],['g','yerçekimi (m/s²)',9.81]]],
+['Mekanik','Yay sarkacı','T = 2π·√(m / k)','T','2*pi*sqrt(m/k)',[['T','periyot (s)'],['m','kütle (kg)'],['k','yay sabiti (N/m)']]],
+['Mekanik','Kütle çekim kuvveti','F = G·m₁·m₂ / r²','F','G*m1*m2/r^2',[['F','kuvvet (N)'],['G','çekim sabiti',6.674e-11],['m1','kütle 1 (kg)'],['m2','kütle 2 (kg)'],['r','uzaklık (m)']]],
+['Akışkanlar','Basınç','P = F / A','P','F/A',[['P','basınç (Pa)'],['F','kuvvet (N)'],['A','alan (m²)']]],
+['Akışkanlar','Sıvı basıncı','P = ρ·g·h','P','ρ*g*h',[['P','basınç (Pa)'],['ρ','yoğunluk (kg/m³)',1000],['g','yerçekimi (m/s²)',9.81],['h','derinlik (m)']]],
+['Akışkanlar','Kaldırma kuvveti','F = ρ·g·V','F','ρ*g*V',[['F','kaldırma kuvveti (N)'],['ρ','sıvı yoğunluğu (kg/m³)',1000],['g','yerçekimi (m/s²)',9.81],['V','batan hacim (m³)']]],
+['Akışkanlar','Yoğunluk','ρ = m / V','ρ','m/V',[['ρ','yoğunluk (kg/m³)'],['m','kütle (kg)'],['V','hacim (m³)']]],
+['Elektrik','Ohm yasası','V = I·R','V','I*R',[['V','gerilim (V)'],['I','akım (A)'],['R','direnç (Ω)']]],
+['Elektrik','Elektriksel güç','P = V·I','P','V*I',[['P','güç (W)'],['V','gerilim (V)'],['I','akım (A)']]],
+['Elektrik','Güç (direnç)','P = I²·R','P','I^2*R',[['P','güç (W)'],['I','akım (A)'],['R','direnç (Ω)']]],
+['Elektrik','Tel direnci','R = ρ·L / A','R','ρ*L/A',[['R','direnç (Ω)'],['ρ','özdirenç (Ω·m)'],['L','uzunluk (m)'],['A','kesit (m²)']]],
+['Elektrik','İki paralel direnç','R = R₁·R₂ / (R₁ + R₂)','R','R1*R2/(R1+R2)',[['R','eşdeğer (Ω)'],['R1','direnç 1 (Ω)'],['R2','direnç 2 (Ω)']]],
+['Elektrik','Coulomb yasası','F = k·q₁·q₂ / r²','F','k*q1*q2/r^2',[['F','kuvvet (N)'],['k','sabit',8.99e9],['q1','yük 1 (C)'],['q2','yük 2 (C)'],['r','uzaklık (m)']]],
+['Elektrik','Kondansatör yükü','Q = C·V','Q','C*V',[['Q','yük (C)'],['C','sığa (F)'],['V','gerilim (V)']]],
+['Elektrik','Kondansatör enerjisi','E = ½·C·V²','E','0.5*C*V^2',[['E','enerji (J)'],['C','sığa (F)'],['V','gerilim (V)']]],
+['Elektrik','Elektrik enerjisi','E = P·t','E','P*t',[['E','enerji (J)'],['P','güç (W)'],['t','zaman (s)']]],
+['Elektrik','Endüktif reaktans','X_L = 2π·f·L','XL','2*pi*f*L',[['XL','reaktans (Ω)'],['f','frekans (Hz)'],['L','indüktans (H)']]],
+['Elektrik','Kapasitif reaktans','X_C = 1 / (2π·f·C)','XC','1/(2*pi*f*C)',[['XC','reaktans (Ω)'],['f','frekans (Hz)'],['C','sığa (F)']]],
+['Elektrik','LC rezonans','f = 1 / (2π·√(L·C))','f','1/(2*pi*sqrt(L*C))',[['f','frekans (Hz)'],['L','indüktans (H)'],['C','sığa (F)']]],
+['Elektrik','Empedans','Z = √(R² + (X_L − X_C)²)','Z','sqrt(R^2+(XL-XC)^2)',[['Z','empedans (Ω)'],['R','direnç (Ω)'],['XL','X_L (Ω)'],['XC','X_C (Ω)']]],
+['Elektrik','Transformatör','V₁/V₂ = N₁/N₂','V1','V2*N1/N2',[['V1','birincil gerilim (V)'],['V2','ikincil gerilim (V)'],['N1','birincil sarım'],['N2','ikincil sarım']]],
+['Dalga ve optik','Dalga hızı','v = λ·f','v','λ*f',[['v','hız (m/s)'],['λ','dalga boyu (m)'],['f','frekans (Hz)']]],
+['Dalga ve optik','Snell yasası','n₁·sin θ₁ = n₂·sin θ₂','n1','n2*sin(θ2)/sin(θ1)',[['n1','kırılma indisi 1',1],['θ1','gelme açısı (°)'],['n2','kırılma indisi 2',1.5],['θ2','kırılma açısı (°)']]],
+['Dalga ve optik','Mercek denklemi','1/f = 1/d₀ + 1/dᵢ','f','1/(1/d0+1/di)',[['f','odak uzaklığı (cm)'],['d0','cisim uzaklığı (cm)'],['di','görüntü uzaklığı (cm)']]],
+['Dalga ve optik','Ses şiddet düzeyi','β = 10·log(I / I₀)','β','10*log(I/I0)',[['β','düzey (dB)'],['I','şiddet (W/m²)'],['I0','eşik (W/m²)',1e-12]]],
+['Modern fizik','Kütle-enerji','E = m·c²','E','m*c^2',[['E','enerji (J)'],['m','kütle (kg)'],['c','ışık hızı (m/s)',2.998e8]]],
+['Modern fizik','Foton enerjisi','E = h·f','E','h*f',[['E','enerji (J)'],['h','Planck sabiti',6.626e-34],['f','frekans (Hz)']]],
+['Modern fizik','De Broglie','λ = h / (m·v)','λ','h/(m*v)',[['λ','dalga boyu (m)'],['h','Planck sabiti',6.626e-34],['m','kütle (kg)'],['v','hız (m/s)']]],
+['Modern fizik','Radyoaktif bozunma','N = N₀·(½)^(t/T½)','N','N0*0.5^(t/T)',[['N','kalan miktar'],['N0','ilk miktar'],['t','geçen süre'],['T','yarılanma süresi']]],
+['Isı','Isı miktarı','Q = m·c·ΔT','Q','m*c*dT',[['Q','ısı (J)'],['m','kütle (kg)'],['c','öz ısı (J/kg·K)',4186],['dT','sıcaklık farkı (K)']]],
+['Isı','İdeal gaz','P·V = n·R·T','P','n*R*T/V',[['P','basınç (atm)'],['V','hacim (L)'],['n','mol'],['R','gaz sabiti',0.082],['T','sıcaklık (K)']]],
+['Isı','Carnot verimi','η = 1 − T_soğuk / T_sıcak','η','1-Tc/Th',[['η','verim (0–1)'],['Tc','soğuk kaynak (K)'],['Th','sıcak kaynak (K)']]],
+['Isı','Boyle yasası','P₁·V₁ = P₂·V₂','P1','P2*V2/V1',[['P1','basınç 1'],['V1','hacim 1'],['P2','basınç 2'],['V2','hacim 2']]],
+['Kimya','Mol sayısı','n = m / M','n','m/M',[['n','mol'],['m','kütle (g)'],['M','mol kütlesi (g/mol)']]],
+['Kimya','Molarite','M = n / V','M','n/V',[['M','molarite (mol/L)'],['n','mol'],['V','hacim (L)']]],
+['Kimya','Seyreltme','M₁·V₁ = M₂·V₂','M1','M2*V2/V1',[['M1','derişim 1'],['V1','hacim 1'],['M2','derişim 2'],['V2','hacim 2']]],
+['Kimya','pH','pH = −log[H⁺]','pH','-log(H)',[['pH','pH'],['H','[H⁺] (mol/L)']]],
+['Geometri','Pisagor','c = √(a² + b²)','c','sqrt(a^2+b^2)',[['c','hipotenüs'],['a','dik kenar a'],['b','dik kenar b']]],
+['Geometri','Daire alanı','A = π·r²','A','pi*r^2',[['A','alan'],['r','yarıçap']]],
+['Geometri','Çember çevresi','Ç = 2π·r','C','2*pi*r',[['C','çevre'],['r','yarıçap']]],
+['Geometri','Küre hacmi','V = 4/3·π·r³','V','4/3*pi*r^3',[['V','hacim'],['r','yarıçap']]],
+['Geometri','Küre alanı','A = 4π·r²','A','4*pi*r^2',[['A','yüzey alanı'],['r','yarıçap']]],
+['Geometri','Silindir hacmi','V = π·r²·h','V','pi*r^2*h',[['V','hacim'],['r','yarıçap'],['h','yükseklik']]],
+['Geometri','Koni hacmi','V = π·r²·h / 3','V','pi*r^2*h/3',[['V','hacim'],['r','yarıçap'],['h','yükseklik']]],
+['Geometri','Üçgen alanı (Heron)','A = √(u(u−a)(u−b)(u−c))','A','0.25*sqrt((a+b+c)*(-a+b+c)*(a-b+c)*(a+b-c))',[['A','alan'],['a','kenar a'],['b','kenar b'],['c','kenar c']]],
+['Geometri','Kosinüs teoremi','a² = b² + c² − 2bc·cos α','a','sqrt(b^2+c^2-2*b*c*cos(α))',[['a','karşı kenar'],['b','kenar b'],['c','kenar c'],['α','aradaki açı (°)']]],
+['Geometri','İki nokta uzaklığı','d = √((x₂−x₁)² + (y₂−y₁)²)','d','sqrt((x2-x1)^2+(y2-y1)^2)',[['d','uzaklık'],['x1','x₁'],['y1','y₁'],['x2','x₂'],['y2','y₂']]],
+['Finans','Bileşik faiz','A = P·(1 + r/100)ⁿ','A','P*(1+r/100)^n',[['A','son tutar'],['P','ana para'],['r','dönem faizi (%)'],['n','dönem sayısı']]],
+['Finans','Basit faiz','F = P·r·t / 100','F','P*r*t/100',[['F','faiz'],['P','ana para'],['r','yıllık faiz (%)'],['t','süre (yıl)']]],
+['Finans','Kredi taksiti','T = P·i·(1+i)ⁿ / ((1+i)ⁿ − 1)','T','P*(r/100)*(1+r/100)^n/((1+r/100)^n-1)',[['T','taksit'],['P','kredi tutarı'],['r','aylık faiz (%)'],['n','taksit sayısı']]],
+['Finans','Bugünkü değer','BD = GD / (1 + r/100)ⁿ','BD','GD/(1+r/100)^n',[['BD','bugünkü değer'],['GD','gelecek değer'],['r','faiz (%)'],['n','dönem']]],
+['Finans','Yüzde değişim','% = (yeni − eski) / eski × 100','d','(y-x)/x*100',[['d','değişim (%)'],['x','eski değer'],['y','yeni değer']]],
+['Sağlık','Vücut kitle indeksi','VKİ = m / h²','B','m/h^2',[['B','VKİ'],['m','kütle (kg)'],['h','boy (m)']]]];
+const fsel=$('fsel');{let g='',h='';FS.forEach((f,i)=>{if(f[0]!==g){if(g)h+='</optgroup>';g=f[0];h+=`<optgroup label="${esc(g)}">`}h+=`<option value="${i}">${esc(f[1])}</option>`});fsel.innerHTML=h+'</optgroup>'}
+if(cs.fsel!=null)fsel.value=cs.fsel;
+function renderForm(){const f=FS[+fsel.value];cs.fsel=+fsel.value;$('fdisp').textContent=f[2];
+  $('fvars').innerHTML=f[5].map(([n,d,def])=>`<label><span>${esc(n)}</span><input data-n="${esc(n)}" inputmode="decimal" placeholder="${esc(d)}" value="${def!=null?def:''}"></label>`).join('');$('fres').textContent='Bilinmeyeni boş bırakıp Hesapla’ya basın.'}
+fsel.onchange=renderForm;
+function solveFormula(f,vals,unk){const rhs=compileExpr(f[4],{deg:true,vars:Object.fromEntries(f[5].map(v=>[v[0],1]))});
+  if(unk===f[3])return rhs(vals);
+  const g=u=>{const s={...vals,[unk]:u};return s[f[3]]-rhs(s)};
+  const starts=[1,.5,2,10,.1,100,.01,1e3,1e-3,1e4,1e-4,1e6,1e-6,1e9,1e-9,-1,-10,45,30,60,1e12,1e-12,1e-15,1e15];
+  for(const x0 of starts){let x=x0;for(let it=0;it<200;it++){const fx=g(x);if(!isFinite(fx))break;const h=1e-7*Math.max(1e-12,Math.abs(x))||1e-9,d=(g(x+h)-fx)/h;if(!isFinite(d)||d===0)break;let nx=x-fx/d;if(!isFinite(nx))break;
+    if(Math.abs(nx-x)<=1e-13*Math.max(1,Math.abs(nx))){x=nx;break}x=nx}const s2={...vals,[unk]:x},L=s2[f[3]],R=rhs(s2);if(isFinite(L)&&isFinite(R)&&Math.abs(L-R)<=1e-9*Math.max(Math.abs(L),Math.abs(R))+1e-300)return x}
+  return NaN}
+$('fgo').onclick=()=>{const f=FS[+fsel.value],ins=[...$('fvars').querySelectorAll('input')];ins.forEach(x=>x.classList.remove('res'));const empty=ins.filter(x=>x.value.trim()==='');
+  if(empty.length!==1){$('fres').textContent=empty.length?'Sadece bir değişkeni boş bırakın.':'Hesaplanacak değişkeni boş bırakın.';return}
+  const vals={};for(const x of ins)if(x.value.trim()!==''){const v=numIn(x.value);if(isNaN(v)){$('fres').textContent=x.dataset.n+' geçerli bir sayı değil.';return}vals[x.dataset.n]=v}
+  const unk=empty[0].dataset.n;let r;try{r=solveFormula(f,vals,unk)}catch(e){r=NaN}
+  if(!isFinite(r)){$('fres').textContent='Çözüm bulunamadı, değerleri kontrol edin.';return}
+  empty[0].value=fmtNum(r).replace('×10^','e').replace(/−/g,'-');empty[0].classList.add('res');cs.ans=r;stateDirty=true;$('fres').textContent=unk+' = '+fmtNum(r)+'  (Ans olarak kaydedildi)'};
+$('fclr').onclick=renderForm;
+$('fput').onclick=()=>{const f=FS[+fsel.value],ins=[...$('fvars').querySelectorAll('input')].filter(x=>x.value.trim());startPlace(f[2]+'\n'+ins.map(x=>x.dataset.n+' = '+x.value.trim()).join(' ,  '))};
+// graph
+const GC=['#1f4fbf','#d62828','#2b9348','#f77f00','#7b2cbf','#0f9b8e'];
+let gview=null;
+function drawGraph(){const cv=$('gcv'),w=cv.clientWidth||320,h=cv.clientHeight||220,d=2;cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  c.fillStyle='#fff';c.fillRect(0,0,w,h);const srcs=$('gf').value.split(';').map(x=>x.trim()).filter(Boolean);cs.gf=$('gf').value;stateDirty=true;
+  let fs=[];$('gerr').textContent='';for(const s of srcs){try{const f=compileExpr(s,{vars:{x:1}});fs.push([s,f])}catch(e){$('gerr').textContent=s+': '+e.message}}
+  const x0=numIn($('gx0').value),x1=numIn($('gx1').value);if(!(x1>x0)){$('gerr').textContent='x aralığı hatalı';return}
+  const N=Math.round(w*2),Y=fs.map(([,f])=>{const a=[];for(let k=0;k<=N;k++){const x=x0+(x1-x0)*k/N;let y;try{y=f({x})}catch(e){y=NaN}a.push(y)}return a});
+  let y0=numIn($('gy0').value),y1=numIn($('gy1').value);
+  if(isNaN(y0)||isNaN(y1)){const all=Y.flat().filter(isFinite).sort((a,b)=>a-b);if(all.length){const lo=all[Math.floor(all.length*.02)],hi=all[Math.floor(all.length*.98)];const pad=(hi-lo)*.1||1;y0=isNaN(y0)?lo-pad:y0;y1=isNaN(y1)?hi+pad:y1}else{y0=-10;y1=10}}
+  gview={x0,x1,y0,y1,w,h,fs};const X=x=>(x-x0)/(x1-x0)*w,Yp=y=>h-(y-y0)/(y1-y0)*h;
+  const step=v=>{const r=v/8,p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+  c.font='10px Nunito,sans-serif';c.lineWidth=1;const sx=step(x1-x0),sy=step(y1-y0);
+  c.strokeStyle='#e3e9f0';c.fillStyle='#8a97a6';
+  for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx){c.beginPath();c.moveTo(X(v)+.5,0);c.lineTo(X(v)+.5,h);c.stroke();c.fillText(fmtNum(+v.toPrecision(6),6),X(v)+2,Math.min(h-3,Math.max(10,Yp(0)+11)))}
+  for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy){c.beginPath();c.moveTo(0,Yp(v)+.5);c.lineTo(w,Yp(v)+.5);c.stroke();if(Math.abs(v)>sy/2)c.fillText(fmtNum(+v.toPrecision(6),6),Math.min(w-30,Math.max(2,X(0)+3)),Yp(v)-2)}
+  c.strokeStyle='#33415a';c.lineWidth=1.3;c.beginPath();if(x0<0&&x1>0){c.moveTo(X(0),0);c.lineTo(X(0),h)}if(y0<0&&y1>0){c.moveTo(0,Yp(0));c.lineTo(w,Yp(0))}c.stroke();
+  Y.forEach((a,j)=>{c.strokeStyle=GC[j%GC.length];c.lineWidth=2;c.beginPath();let pen=false,py=null;a.forEach((y,k)=>{const px=w*k/N;if(!isFinite(y)||(py!==null&&Math.abs(y-py)>(y1-y0)*2)){pen=false;py=isFinite(y)?y:null;return}const yy=Yp(y);if(!pen){c.moveTo(px,yy);pen=true}else c.lineTo(px,yy);py=y});c.stroke()});
+  $('glegend').innerHTML=fs.map(([s],j)=>`<span style="color:${GC[j%GC.length]}">● ${esc(s)}</span>`).join(' ')}
+$('ggo').onclick=drawGraph;$('gf').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();drawGraph()}});
+if(cs.gf)$('gf').value=cs.gf;
+$('gcv').addEventListener('pointermove',e=>{if(!gview)return;const r=$('gcv').getBoundingClientRect(),x=gview.x0+(e.clientX-r.left)/r.width*(gview.x1-gview.x0);
+  $('gtrace').textContent='x = '+fmtNum(x,6)+'   '+gview.fs.map(([s,f],j)=>{let y;try{y=f({x})}catch(_){y=NaN}return 'y'+(j+1)+' = '+fmtNum(y,6)}).join('   ')});
+$('gput').onclick=()=>{if(!gview)drawGraph();const src=$('gcv'),cp=document.createElement('canvas');cp.width=src.width;cp.height=src.height;cp.getContext('2d').drawImage(src,0,0);startPlace({img:cp,w:gview.w,h:gview.h})};
+// open/close & drag
+$('t-calc').onclick=()=>{$('calc').classList.toggle('open');const o=$('calc').classList.contains('open');$('t-calc').classList.toggle('on',o);if(o)setMode(cs.mode||'calc')};
+$('cclose').onclick=()=>{$('calc').classList.remove('open');$('t-calc').classList.remove('on')};
+{let d=null;$('calch').addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;const r=$('calc').getBoundingClientRect();d=[e.clientX-r.left,e.clientY-r.top];$('calch').setPointerCapture(e.pointerId)});
+$('calch').addEventListener('pointermove',e=>{if(!d)return;const c=$('calc');c.style.left=Math.max(0,Math.min(innerWidth-c.offsetWidth,e.clientX-d[0]))+'px';c.style.top=Math.max(0,Math.min(innerHeight-60,e.clientY-d[1]))+'px'});
+$('calch').addEventListener('pointerup',()=>d=null)}
+renderEq();cshow();
+
+// keyboard
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&placing){endPlace();return}
+  const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.type!=='range'&&document.activeElement.type!=='color';
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveAll(true);return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();doUndo();return}
+  if(typing||$('dlg').classList.contains('open'))return;
+  if($('calc').classList.contains('open')&&cs.mode==='calc'){const m={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','Backspace':'⌫','Escape':'AC',',':'.','^':'xʸ','!':'x!'};const k=m[e.key]||(/^[0-9.()%]$/.test(e.key)?e.key:null);if(k){e.preventDefault();cpress(k);return}}
+  if(e.key==='ArrowRight'||e.key==='PageDown')goPage(cur()+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')goPage(cur()-1);
+  else if(e.key==='Home')goPage(0);else if(e.key==='End')goPage(maxP()-1);
+  else if(e.key==='k'||e.key==='K')setTool('pen');else if(e.key==='f'||e.key==='F')setTool('hl');else if(e.key==='s'||e.key==='S')$('t-er').click();
+});
+// formula library
+const FDATA=`#Matematik > Cebir
+İki kare farkı|a² − b² = (a − b)(a + b)
+Tam kare (toplam)|(a + b)² = a² + 2ab + b²
+Tam kare (fark)|(a − b)² = a² − 2ab + b²
+Küp açılımı (toplam)|(a + b)³ = a³ + 3a²b + 3ab² + b³
+Küp açılımı (fark)|(a − b)³ = a³ − 3a²b + 3ab² − b³
+İki küp toplamı|a³ + b³ = (a + b)(a² − ab + b²)
+İki küp farkı|a³ − b³ = (a − b)(a² + ab + b²)
+İkinci derece denklem kökleri|x₁,₂ = (−b ± √(b² − 4ac)) / 2a
+Diskriminant|Δ = b² − 4ac
+Kökler toplamı (Vieta)|x₁ + x₂ = −b/a
+Kökler çarpımı (Vieta)|x₁ · x₂ = c/a
+Üslü sayı çarpımı|aᵐ · aⁿ = aᵐ⁺ⁿ
+Üslü sayı bölümü|aᵐ / aⁿ = aᵐ⁻ⁿ
+Üssün üssü|(aᵐ)ⁿ = aᵐⁿ
+Negatif üs|a⁻ⁿ = 1 / aⁿ
+Kesirli üs|a^(m/n) = ⁿ√(aᵐ)
+Mutlak değer||x| = x (x ≥ 0), −x (x < 0)
+Binom açılımı|(a + b)ⁿ = Σ C(n,k) aⁿ⁻ᵏ bᵏ
+Doğru denklemi (eğim-kesen)|y = mx + n
+İki noktadan geçen doğrunun eğimi|m = (y₂ − y₁) / (x₂ − x₁)
+Noktadan geçen doğru|y − y₁ = m(x − x₁)
+İki nokta arası uzaklık|d = √((x₂ − x₁)² + (y₂ − y₁)²)
+Orta nokta|M = ((x₁ + x₂)/2 , (y₁ + y₂)/2)
+Noktanın doğruya uzaklığı|d = |ax₀ + by₀ + c| / √(a² + b²)
+Paralel doğrular|m₁ = m₂
+Dik doğrular|m₁ · m₂ = −1
+Parabol tepe noktası|T(r, k): r = −b/2a , k = f(r)
+Yüzde hesabı|Yüzde = (Parça / Bütün) × 100
+Oran-orantı|a/b = c/d ⇒ a·d = b·c
+#Matematik > Logaritma
+Logaritma tanımı|logₐ b = x ⇔ aˣ = b
+Çarpımın logaritması|logₐ(xy) = logₐ x + logₐ y
+Bölümün logaritması|logₐ(x/y) = logₐ x − logₐ y
+Kuvvetin logaritması|logₐ(xⁿ) = n · logₐ x
+Taban değiştirme|logₐ b = log b / log a = ln b / ln a
+Logaritma özdeşliği|a^(logₐ b) = b
+Doğal logaritma|ln x = logₑ x , e ≈ 2,71828
+#Matematik > Diziler ve seriler
+Aritmetik dizi genel terim|aₙ = a₁ + (n − 1)d
+Aritmetik dizi toplamı|Sₙ = n(a₁ + aₙ) / 2
+Geometrik dizi genel terim|aₙ = a₁ · rⁿ⁻¹
+Geometrik dizi toplamı|Sₙ = a₁(1 − rⁿ) / (1 − r)
+Sonsuz geometrik seri|S = a₁ / (1 − r) , |r| < 1
+İlk n doğal sayı toplamı|1 + 2 + … + n = n(n + 1) / 2
+İlk n tek sayı toplamı|1 + 3 + … + (2n − 1) = n²
+Kareler toplamı|1² + 2² + … + n² = n(n + 1)(2n + 1) / 6
+Küpler toplamı|1³ + 2³ + … + n³ = [n(n + 1) / 2]²
+#Matematik > Trigonometri
+Temel özdeşlik|sin²x + cos²x = 1
+Tanjant|tan x = sin x / cos x
+Kotanjant|cot x = cos x / sin x = 1 / tan x
+Sekant ve kosekant|sec x = 1/cos x , csc x = 1/sin x
+Tanjant özdeşliği|1 + tan²x = sec²x
+Kotanjant özdeşliği|1 + cot²x = csc²x
+Toplam formülü (sin)|sin(a ± b) = sin a cos b ± cos a sin b
+Toplam formülü (cos)|cos(a ± b) = cos a cos b ∓ sin a sin b
+Toplam formülü (tan)|tan(a ± b) = (tan a ± tan b) / (1 ∓ tan a tan b)
+İki kat açı (sin)|sin 2x = 2 sin x cos x
+İki kat açı (cos)|cos 2x = cos²x − sin²x = 2cos²x − 1 = 1 − 2sin²x
+İki kat açı (tan)|tan 2x = 2 tan x / (1 − tan²x)
+Yarım açı (sin)|sin²(x/2) = (1 − cos x) / 2
+Yarım açı (cos)|cos²(x/2) = (1 + cos x) / 2
+Sinüs teoremi|a / sin A = b / sin B = c / sin C = 2R
+Kosinüs teoremi|a² = b² + c² − 2bc · cos A
+Üçgen alanı (trigonometrik)|A = ½ · a · b · sin C
+Derece-radyan dönüşümü|θ(rad) = θ(°) × π / 180
+Toplamı çarpıma (sin)|sin a + sin b = 2 sin((a+b)/2) cos((a−b)/2)
+Toplamı çarpıma (cos)|cos a + cos b = 2 cos((a+b)/2) cos((a−b)/2)
+Euler formülü|e^(iθ) = cos θ + i sin θ
+#Matematik > Geometri (düzlem)
+Pisagor teoremi|a² + b² = c²
+Üçgen alanı|A = (taban × yükseklik) / 2
+Heron formülü|A = √(u(u−a)(u−b)(u−c)) , u = (a+b+c)/2
+Eşkenar üçgen alanı|A = (a²√3) / 4
+Eşkenar üçgen yüksekliği|h = (a√3) / 2
+Üçgen iç açıları toplamı|A + B + C = 180°
+Kare alanı|A = a²
+Kare köşegeni|d = a√2
+Dikdörtgen alanı|A = a · b
+Dikdörtgen çevresi|Ç = 2(a + b)
+Paralelkenar alanı|A = taban × yükseklik
+Eşkenar dörtgen alanı|A = (e · f) / 2
+Yamuk alanı|A = ((a + c) / 2) · h
+Çember çevresi|Ç = 2πr
+Daire alanı|A = πr²
+Yay uzunluğu|L = 2πr · (α / 360°) = r · θ
+Daire dilimi alanı|A = πr² · (α / 360°) = ½ r²θ
+Çokgen iç açıları toplamı|(n − 2) · 180°
+Düzgün çokgen bir iç açısı|((n − 2) · 180°) / n
+Çokgen köşegen sayısı|n(n − 3) / 2
+Öklid bağıntısı (yükseklik)|h² = p · k
+Öklid bağıntısı (kenar)|b² = k · c , a² = p · c
+Açıortay teoremi|BD / DC = AB / AC
+Kenarortay uzunluğu|Vₐ² = (2b² + 2c² − a²) / 4
+Çember denklemi|(x − a)² + (y − b)² = r²
+Elips denklemi|x²/a² + y²/b² = 1
+Hiperbol denklemi|x²/a² − y²/b² = 1
+Parabol denklemi|y² = 4px
+#Matematik > Geometri (katı cisimler)
+Küp hacmi|V = a³
+Küp yüzey alanı|A = 6a²
+Küp cisim köşegeni|d = a√3
+Dikdörtgenler prizması hacmi|V = a · b · c
+Dikdörtgenler prizması alanı|A = 2(ab + bc + ac)
+Prizma hacmi|V = Taban alanı × h
+Silindir hacmi|V = πr²h
+Silindir yüzey alanı|A = 2πr² + 2πrh
+Koni hacmi|V = (1/3) πr²h
+Koni yüzey alanı|A = πr² + πrl
+Piramit hacmi|V = (1/3) · Taban alanı · h
+Küre hacmi|V = (4/3) πr³
+Küre yüzey alanı|A = 4πr²
+Kesik koni hacmi|V = (πh/3)(R² + Rr + r²)
+Euler (çokyüzlü)|K − A + Y = 2
+#Matematik > Türev
+Türev tanımı|f′(x) = lim(h→0) [f(x + h) − f(x)] / h
+Kuvvet kuralı|(xⁿ)′ = n · xⁿ⁻¹
+Sabit katsayı|(c · f)′ = c · f′
+Toplam kuralı|(f ± g)′ = f′ ± g′
+Çarpım kuralı|(f · g)′ = f′g + fg′
+Bölüm kuralı|(f / g)′ = (f′g − fg′) / g²
+Zincir kuralı|(f(g(x)))′ = f′(g(x)) · g′(x)
+Üstel fonksiyon türevi|(eˣ)′ = eˣ , (aˣ)′ = aˣ ln a
+Logaritma türevi|(ln x)′ = 1/x , (logₐ x)′ = 1/(x ln a)
+Trigonometrik türevler|(sin x)′ = cos x , (cos x)′ = −sin x
+Tanjant türevi|(tan x)′ = 1/cos²x = 1 + tan²x
+Ters trigonometrik türevler|(arcsin x)′ = 1/√(1−x²) , (arctan x)′ = 1/(1+x²)
+Teğet denklemi|y − f(a) = f′(a)(x − a)
+L'Hôpital kuralı|lim f/g = lim f′/g′ (0/0 veya ∞/∞)
+Taylor serisi|f(x) = Σ f⁽ⁿ⁾(a)(x − a)ⁿ / n!
+#Matematik > İntegral
+Kuvvet integrali|∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C , n ≠ −1
+1/x integrali|∫ (1/x) dx = ln|x| + C
+Üstel integral|∫ eˣ dx = eˣ + C , ∫ aˣ dx = aˣ/ln a + C
+Trigonometrik integraller|∫ sin x dx = −cos x + C , ∫ cos x dx = sin x + C
+sec² integrali|∫ sec²x dx = tan x + C
+Kısmi integrasyon|∫ u dv = uv − ∫ v du
+Değişken değiştirme|∫ f(g(x)) g′(x) dx = ∫ f(u) du
+Belirli integral (temel teorem)|∫ₐᵇ f(x) dx = F(b) − F(a)
+İki eğri arası alan|A = ∫ₐᵇ |f(x) − g(x)| dx
+Dönel cisim hacmi (disk)|V = π ∫ₐᵇ [f(x)]² dx
+Ortalama değer|f̄ = (1/(b − a)) ∫ₐᵇ f(x) dx
+#Matematik > Olasılık ve kombinatorik
+Faktöriyel|n! = n · (n − 1) · … · 2 · 1 , 0! = 1
+Permütasyon|P(n, r) = n! / (n − r)!
+Kombinasyon|C(n, r) = n! / (r! (n − r)!)
+Tekrarlı permütasyon|n! / (n₁! · n₂! · … · nₖ!)
+Dairesel permütasyon|(n − 1)!
+Olasılık|P(A) = İstenen durum / Tüm durumlar
+Tümleyen olay|P(A′) = 1 − P(A)
+Birleşim|P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+Bağımsız olaylar|P(A ∩ B) = P(A) · P(B)
+Koşullu olasılık|P(A | B) = P(A ∩ B) / P(B)
+Bayes teoremi|P(A | B) = P(B | A) · P(A) / P(B)
+Binom dağılımı|P(X = k) = C(n,k) pᵏ (1 − p)ⁿ⁻ᵏ
+Poisson dağılımı|P(X = k) = λᵏ e^(−λ) / k!
+Beklenen değer|E(X) = Σ xᵢ · P(xᵢ)
+#Matematik > İstatistik
+Aritmetik ortalama|x̄ = (Σ xᵢ) / n
+Geometrik ortalama|G = ⁿ√(x₁ · x₂ · … · xₙ)
+Harmonik ortalama|H = n / Σ(1/xᵢ)
+Varyans (anakütle)|σ² = Σ (xᵢ − μ)² / N
+Varyans (örneklem)|s² = Σ (xᵢ − x̄)² / (n − 1)
+Standart sapma|σ = √(σ²)
+Z-skoru|z = (x − μ) / σ
+Normal dağılım|f(x) = (1/(σ√(2π))) · e^(−(x−μ)²/(2σ²))
+Ortalamanın standart hatası|SE = σ / √n
+Korelasyon katsayısı|r = Σ(x − x̄)(y − ȳ) / √(Σ(x − x̄)² · Σ(y − ȳ)²)
+Doğrusal regresyon|ŷ = a + bx , b = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)²
+Değişim katsayısı|CV = (σ / μ) × 100
+#Matematik > Vektörler ve matrisler
+Vektör uzunluğu||v| = √(x² + y² + z²)
+Skaler çarpım|a · b = |a||b| cos θ = a₁b₁ + a₂b₂ + a₃b₃
+Vektörel çarpım büyüklüğü|a × b| = |a||b| sin θ
+Birim vektör|û = v / |v|
+2×2 determinant|det [a b; c d] = ad − bc
+2×2 ters matris|A⁻¹ = (1/(ad − bc)) [d −b; −c a]
+Matris çarpımı|(AB)ᵢⱼ = Σₖ Aᵢₖ Bₖⱼ
+Determinant çarpımı|det(AB) = det(A) · det(B)
+#Matematik > Karmaşık sayılar
+Karmaşık sayı|z = a + bi , i² = −1
+Modül|z| = √(a² + b²)
+Eşlenik|z̄ = a − bi
+Kutupsal biçim|z = r(cos θ + i sin θ) = r·e^(iθ)
+De Moivre|zⁿ = rⁿ(cos nθ + i sin nθ)
+#Fizik > Kinematik
+Ortalama hız|v = Δx / Δt
+Ortalama ivme|a = Δv / Δt
+Sabit ivmeli hız|v = v₀ + at
+Sabit ivmeli konum|x = x₀ + v₀t + ½at²
+Zamansız hız denklemi|v² = v₀² + 2aΔx
+Ortalama hızla yer değiştirme|Δx = ((v₀ + v) / 2) · t
+Serbest düşme hızı|v = g · t
+Serbest düşme yüksekliği|h = ½ g t²
+Yatay atış menzili|x = v₀ · √(2h / g)
+Eğik atış menzili|R = v₀² sin 2θ / g
+Eğik atış maksimum yükseklik|H = v₀² sin²θ / 2g
+Eğik atış uçuş süresi|t = 2v₀ sin θ / g
+Bağıl hız|v_bağıl = v_cisim − v_gözlemci
+#Fizik > Dinamik
+Newton'un 2. yasası|F = m · a
+Ağırlık|G = m · g
+Sürtünme kuvveti|f = μ · N
+Momentum|p = m · v
+İtme (impuls)|I = F · Δt = Δp
+Momentumun korunumu|m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′
+Esnek çarpışma (1B)|v₁′ = ((m₁ − m₂)v₁ + 2m₂v₂) / (m₁ + m₂)
+Hooke yasası|F = −k · x
+Eğik düzlem (paralel kuvvet)|F = m · g · sin θ
+Eğik düzlem (dik kuvvet)|N = m · g · cos θ
+Basınç|P = F / A
+#Fizik > İş, enerji, güç
+İş|W = F · d · cos θ
+Kinetik enerji|Eₖ = ½ m v²
+Potansiyel enerji (yerçekimi)|Eₚ = m · g · h
+Yay potansiyel enerjisi|Eₚ = ½ k x²
+İş-enerji teoremi|W_net = ΔEₖ
+Mekanik enerjinin korunumu|Eₖ₁ + Eₚ₁ = Eₖ₂ + Eₚ₂
+Güç|P = W / t = F · v
+Verim|η = (Faydalı iş / Harcanan enerji) × 100
+#Fizik > Dönme ve dairesel hareket
+Açısal hız|ω = Δθ / Δt = 2π / T = 2πf
+Çizgisel hız|v = ω · r
+Merkezcil ivme|aₘ = v² / r = ω² r
+Merkezcil kuvvet|Fₘ = m v² / r
+Periyot-frekans|f = 1 / T
+Tork|τ = r · F · sin θ
+Eylemsizlik momenti (nokta)|I = m r²
+Dönme için 2. yasa|τ = I · α
+Açısal momentum|L = I · ω
+Dönme kinetik enerjisi|E = ½ I ω²
+#Fizik > Kütle çekimi
+Newton kütle çekim yasası|F = G · m₁m₂ / r²
+Yerçekimi ivmesi|g = G · M / r²
+Kütle çekim potansiyel enerjisi|U = −G · m₁m₂ / r
+Kaçış hızı|vₖ = √(2GM / r)
+Dairesel yörünge hızı|v = √(GM / r)
+Kepler'in 3. yasası|T² / r³ = 4π² / (GM)
+#Fizik > Titreşim ve dalgalar
+Yay sarkacı periyodu|T = 2π √(m / k)
+Basit sarkaç periyodu|T = 2π √(L / g)
+Basit harmonik hareket|x(t) = A cos(ωt + φ)
+Dalga hızı|v = λ · f = λ / T
+İpte dalga hızı|v = √(F / μ)
+Ses şiddet düzeyi|β = 10 log(I / I₀) dB
+Doppler etkisi|f′ = f · (v ± v_g) / (v ∓ v_k)
+Duran dalga (ip)|λₙ = 2L / n , fₙ = n·v / 2L
+Vuru frekansı|f_vuru = |f₁ − f₂|
+#Fizik > Akışkanlar
+Yoğunluk|ρ = m / V
+Sıvı basıncı|P = ρ · g · h
+Kaldırma kuvveti (Arşimet)|F_k = ρ_sıvı · g · V_batan
+Süreklilik denklemi|A₁v₁ = A₂v₂
+Bernoulli denklemi|P + ½ρv² + ρgh = sabit
+Pascal ilkesi|F₁ / A₁ = F₂ / A₂
+#Fizik > Isı ve termodinamik
+Isı miktarı|Q = m · c · ΔT
+Hal değişimi ısısı|Q = m · L
+Isıl sığa|C = m · c
+Boyca genleşme|ΔL = L₀ · α · ΔT
+Hacimce genleşme|ΔV = V₀ · β · ΔT
+Sıcaklık dönüşümü|°F = (9/5)°C + 32 , K = °C + 273,15
+Termodinamiğin 1. yasası|ΔU = Q − W
+İdeal gaz işi (sabit basınç)|W = P · ΔV
+Isı makinesi verimi|η = 1 − Q_soğuk / Q_sıcak
+Carnot verimi|η = 1 − T_soğuk / T_sıcak
+Entropi değişimi|ΔS = Q / T
+Isı iletimi (Fourier)|Q/t = k · A · ΔT / d
+Stefan-Boltzmann yasası|P = ε σ A T⁴
+#Fizik > Elektrik
+Coulomb yasası|F = k · q₁q₂ / r² , k = 8,99×10⁹ N·m²/C²
+Elektrik alan|E = F / q = k · q / r²
+Elektrik potansiyel|V = k · q / r
+Potansiyel fark ve iş|W = q · V
+Düzgün alanda potansiyel|V = E · d
+Akım|I = Q / t
+Ohm yasası|V = I · R
+Direnç|R = ρ · L / A
+Seri bağlı dirençler|R_eş = R₁ + R₂ + … + Rₙ
+Paralel bağlı dirençler|1/R_eş = 1/R₁ + 1/R₂ + … + 1/Rₙ
+Elektriksel güç|P = V · I = I²R = V² / R
+Elektrik enerjisi|E = P · t = V · I · t
+Kondansatör sığası|C = Q / V
+Paralel levha kondansatör|C = ε₀ · εᵣ · A / d
+Kondansatör enerjisi|E = ½ C V²
+Seri kondansatörler|1/C_eş = 1/C₁ + 1/C₂ + …
+Paralel kondansatörler|C_eş = C₁ + C₂ + …
+RC zaman sabiti|τ = R · C
+Kirchhoff akım yasası|Σ I_giren = Σ I_çıkan
+Kirchhoff gerilim yasası|Σ V (kapalı devre) = 0
+Üreteç gerilimi|V = ε − I · r
+#Fizik > Manyetizma ve elektromanyetik
+Manyetik kuvvet (yük)|F = q · v · B · sin θ
+Manyetik kuvvet (tel)|F = B · I · L · sin θ
+Düz telin manyetik alanı|B = μ₀ I / (2π r)
+Bobin (selenoid) manyetik alanı|B = μ₀ · n · I
+Manyetik akı|Φ = B · A · cos θ
+Faraday yasası|ε = −N · ΔΦ / Δt
+Hareketli iletkende EMK|ε = B · L · v
+Transformatör|V₁ / V₂ = N₁ / N₂ = I₂ / I₁
+İndüktans enerjisi|E = ½ L I²
+Alternatif akım etkin değer|V_etkin = V_max / √2
+Endüktif reaktans|X_L = 2π f L
+Kapasitif reaktans|X_C = 1 / (2π f C)
+Empedans|Z = √(R² + (X_L − X_C)²)
+Rezonans frekansı|f₀ = 1 / (2π √(LC))
+#Fizik > Optik
+Yansıma yasası|θ_gelme = θ_yansıma
+Kırılma indisi|n = c / v
+Snell yasası|n₁ sin θ₁ = n₂ sin θ₂
+Kritik açı|sin θ_c = n₂ / n₁
+Ayna/mercek denklemi|1/f = 1/d_c + 1/d_g
+Büyütme|M = h_g / h_c = −d_g / d_c
+Küresel ayna odak uzaklığı|f = r / 2
+Mercek gücü|P = 1 / f (diyoptri)
+Mercek yapıcı denklemi|1/f = (n − 1)(1/R₁ − 1/R₂)
+Çift yarık (aydınlık saçak)|d · sin θ = m · λ
+Saçak aralığı|Δx = λ · L / d
+Tek yarık (karanlık saçak)|a · sin θ = m · λ
+#Fizik > Modern fizik
+Kütle-enerji eşdeğerliği|E = m · c²
+Foton enerjisi|E = h · f = h · c / λ
+Fotoelektrik olay|Eₖ = h · f − Φ
+De Broglie dalga boyu|λ = h / p = h / (m · v)
+Göreli zaman genişlemesi|Δt = Δt₀ / √(1 − v²/c²)
+Lorentz faktörü|γ = 1 / √(1 − v²/c²)
+Boy kısalması|L = L₀ · √(1 − v²/c²)
+Göreli momentum|p = γ · m · v
+Heisenberg belirsizlik ilkesi|Δx · Δp ≥ ħ / 2
+Bohr enerji düzeyleri (H)|Eₙ = −13,6 eV / n²
+Rydberg formülü|1/λ = R (1/n₁² − 1/n₂²)
+Radyoaktif bozunma|N = N₀ · e^(−λt)
+Yarılanma süresi|t½ = ln 2 / λ
+Kalan madde (yarılanma)|N = N₀ · (½)^(t / t½)
+Wien yasası|λ_max · T = 2,898×10⁻³ m·K
+#Fizik > Sabitler
+Işık hızı|c = 2,998 × 10⁸ m/s
+Yerçekimi ivmesi|g ≈ 9,81 m/s²
+Evrensel çekim sabiti|G = 6,674 × 10⁻¹¹ N·m²/kg²
+Planck sabiti|h = 6,626 × 10⁻³⁴ J·s
+Elektron yükü|e = 1,602 × 10⁻¹⁹ C
+Elektron kütlesi|mₑ = 9,109 × 10⁻³¹ kg
+Proton kütlesi|mₚ = 1,673 × 10⁻²⁷ kg
+Boltzmann sabiti|k_B = 1,381 × 10⁻²³ J/K
+Avogadro sayısı|N_A = 6,022 × 10²³ mol⁻¹
+Boşluğun elektriksel geçirgenliği|ε₀ = 8,854 × 10⁻¹² F/m
+Boşluğun manyetik geçirgenliği|μ₀ = 4π × 10⁻⁷ T·m/A
+Stefan-Boltzmann sabiti|σ = 5,670 × 10⁻⁸ W/(m²·K⁴)
+#Kimya > Mol kavramı
+Mol sayısı (kütle)|n = m / M_A
+Mol sayısı (tanecik)|n = N / N_A
+Mol sayısı (gaz, NK)|n = V / 22,4 L
+Yüzde bileşim|% = (elementin kütlesi / bileşik kütlesi) × 100
+Verim|% verim = (gerçek ürün / teorik ürün) × 100
+#Kimya > Gazlar
+İdeal gaz denklemi|P · V = n · R · T , R = 0,082 L·atm/(mol·K)
+Boyle yasası|P₁V₁ = P₂V₂
+Charles yasası|V₁ / T₁ = V₂ / T₂
+Gay-Lussac yasası|P₁ / T₁ = P₂ / T₂
+Birleşik gaz yasası|P₁V₁ / T₁ = P₂V₂ / T₂
+Avogadro yasası|V₁ / n₁ = V₂ / n₂
+Dalton kısmi basınçlar|P_toplam = P₁ + P₂ + … , Pᵢ = Xᵢ · P_toplam
+Graham difüzyon yasası|v₁ / v₂ = √(M₂ / M₁)
+Gaz yoğunluğu|d = P · M_A / (R · T)
+Van der Waals denklemi|(P + a n²/V²)(V − nb) = nRT
+#Kimya > Çözeltiler
+Molarite|M = n / V(L)
+Molalite|m = n_çözünen / kg_çözücü
+Kütlece yüzde|% = (m_çözünen / m_çözelti) × 100
+Mol kesri|Xᵢ = nᵢ / n_toplam
+Seyreltme|M₁ · V₁ = M₂ · V₂
+Normalite|N = M × tesir değerliği
+ppm|ppm = (m_çözünen / m_çözelti) × 10⁶
+Raoult yasası|P = X_çözücü · P°
+Kaynama noktası yükselmesi|ΔT_k = K_k · m · i
+Donma noktası alçalması|ΔT_d = K_d · m · i
+Ozmotik basınç|π = M · R · T · i
+#Kimya > Asit-baz ve denge
+pH|pH = −log[H⁺]
+pOH|pOH = −log[OH⁻]
+Suyun iyonlaşması|pH + pOH = 14 , K_su = [H⁺][OH⁻] = 10⁻¹⁴
+Asitlik sabiti|Kₐ = [H⁺][A⁻] / [HA]
+pKa|pKₐ = −log Kₐ
+Henderson-Hasselbalch|pH = pKₐ + log([A⁻] / [HA])
+Denge sabiti|K_c = [C]ᶜ[D]ᵈ / ([A]ᵃ[B]ᵇ)
+Kp-Kc ilişkisi|K_p = K_c (RT)^Δn
+Çözünürlük çarpımı|K_çç = [Aᵐ⁺]ⁿ[Bⁿ⁻]ᵐ
+Nötralleşme|n_H⁺ = n_OH⁻ ⇒ Mₐ·Vₐ·a = M_b·V_b·b
+#Kimya > Termokimya ve kinetik
+Tepkime entalpisi|ΔH = Σ ΔH°_ürünler − Σ ΔH°_girenler
+Hess yasası|ΔH_toplam = ΔH₁ + ΔH₂ + …
+Gibbs serbest enerjisi|ΔG = ΔH − T · ΔS
+Gibbs ve denge|ΔG° = −R · T · ln K
+Kalorimetri|q = m · c · ΔT
+Hız yasası|r = k [A]ᵐ[B]ⁿ
+Arrhenius denklemi|k = A · e^(−Eₐ / RT)
+Birinci derece tepkime|ln[A] = ln[A]₀ − k · t
+Birinci derece yarılanma|t½ = 0,693 / k
+#Kimya > Elektrokimya
+Hücre potansiyeli|E°_hücre = E°_katot − E°_anot
+Nernst denklemi|E = E° − (0,0592 / n) · log Q
+Gibbs ve hücre potansiyeli|ΔG = −n · F · E
+Faraday elektroliz yasası|m = (I · t · M_A) / (n · F) , F = 96485 C/mol
+#Biyoloji > Genetik ve popülasyon
+Hardy-Weinberg (alel)|p + q = 1
+Hardy-Weinberg (genotip)|p² + 2pq + q² = 1
+Gamet çeşidi sayısı|2ⁿ (n: heterozigot gen çifti sayısı)
+Üstel popülasyon büyümesi|N(t) = N₀ · e^(rt)
+Lojistik büyüme|dN/dt = rN (1 − N/K)
+Popülasyon yoğunluğu|D = N / Alan
+Büyüme hızı|r = (doğum − ölüm) / N
+Vücut kitle indeksi|VKİ = kütle(kg) / boy²(m²)
+Fotosentez|6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂
+Oksijenli solunum|C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP
+Büyütme (mikroskop)|Toplam büyütme = Oküler × Objektif
+#Astronomi
+Işık yılı|1 ly ≈ 9,461 × 10¹⁵ m
+Astronomik birim|1 AU ≈ 1,496 × 10¹¹ m
+Hubble yasası|v = H₀ · d
+Parsek-uzaklık|d(pc) = 1 / p(yay saniyesi)
+Görünür kadir farkı|m₁ − m₂ = −2,5 log(F₁ / F₂)
+Mutlak kadir|M = m − 5 log(d / 10 pc)
+Schwarzschild yarıçapı|r_s = 2GM / c²
+Yıldız ışıma gücü|L = 4π R² σ T⁴
+#Ekonomi ve finans
+Basit faiz|F = A · n · t / 100
+Bileşik faiz|A = P (1 + r/n)^(n·t)
+Sürekli bileşik faiz|A = P · e^(rt)
+Bugünkü değer|BD = GD / (1 + r)ⁿ
+Kâr oranı|% Kâr = (Satış − Maliyet) / Maliyet × 100
+İndirimli fiyat|Yeni fiyat = Fiyat × (1 − indirim/100)
+KDV dahil fiyat|Fiyat = Net × (1 + KDV/100)
+Kredi taksiti (anüite)|T = P · r(1 + r)ⁿ / ((1 + r)ⁿ − 1)
+Enflasyon (reel getiri)|(1 + reel) = (1 + nominal) / (1 + enflasyon)
+Talep esnekliği|E = (%ΔQ) / (%ΔP)`;
+const FL=[];{let cat='';for(const ln of FDATA.split('\n')){if(ln.startsWith('#')){cat=ln.slice(1).trim();continue}const i=ln.indexOf('|');if(i<0)continue;FL.push({c:cat,m:cat.split(' > ')[0],n:ln.slice(0,i).trim(),f:ln.slice(i+1).trim()})}}
+const MAINS=[...new Set(FL.map(x=>x.m))];let fcat='Tümü';
+const norm=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+$('fcats').innerHTML=['Tümü',...MAINS].map(m=>`<button data-m="${esc(m)}">${esc(m)}</button>`).join('');
+function renderF(){const q=norm($('fq').value.trim()),words=q.split(/\s+/).filter(Boolean);
+  for(const b of $('fcats').children)b.classList.toggle('on',b.dataset.m===fcat);
+  const res=FL.filter(x=>(fcat==='Tümü'||x.m===fcat)&&words.every(w=>norm(x.n+' '+x.c+' '+x.f).includes(w)));
+  $('fcount').textContent=res.length+' / '+FL.length+' formül';
+  if(!res.length){$('flist').innerHTML='<div id="flempty">Sonuç bulunamadı. Başka bir kelime deneyin.</div>';return}
+  let h='',last='';res.forEach(x=>{const i=FL.indexOf(x);if(x.c!==last){h+=`<h3>${esc(x.c)}</h3>`;last=x.c}h+=`<div class="fi"><div class="fn">${esc(x.n)}</div><div class="ff">${esc(x.f)}</div><div class="fb"><button class="put" data-i="${i}">Deftere ekle</button><button class="cp" data-i="${i}">Kopyala</button></div></div>`});
+  $('flist').innerHTML=h}
+$('fq').addEventListener('input',renderF);
+$('fcats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fcat=b.dataset.m;renderF();$('flist').scrollTop=0}});
+$('t-flib').onclick=()=>{const o=!$('flib').classList.contains('open');$('flib').classList.toggle('open',o);$('t-flib').classList.toggle('on',o);if(o){renderF();setTimeout(()=>$('fq').focus(),30)}};
+$('fclose').onclick=()=>{$('flib').classList.remove('open');$('t-flib').classList.remove('on')};
+if(st.ffs)$('ffs').value=st.ffs;$('ffsv').textContent=$('ffs').value;
+$('ffs').addEventListener('input',()=>{$('ffsv').textContent=$('ffs').value;st.ffs=+$('ffs').value;stateDirty=true});
+async function copyText(t){try{await navigator.clipboard.writeText(t);flash('Kopyalandı')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();flash(ok?'Kopyalandı':'Kopyalanamadı',ok?'':'#b8504a')}}
+let placing=null;
+function startPlace(t){placing=t;pageEl.classList.add('placing');$('placebar').classList.add('open');if(innerWidth<900){$('flib').classList.remove('open');$('t-flib').classList.remove('on')}}
+function endPlace(){placing=null;pageEl.classList.remove('placing');$('placebar').classList.remove('open')}
+$('pcancel').onclick=endPlace;
+$('flist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=FL[+b.dataset.i];if(b.classList.contains('put'))startPlace(x.f);else copyText(x.f)});
+pageEl.addEventListener('pointerdown',e=>{if(!placing)return;e.stopImmediatePropagation();e.preventDefault();
+  const [x,y]=pos(e),fs=+$('ffs').value;pushUndo();ix.save();ix.fillStyle=st.pen;ix.font=fs+'px "Cambria Math","STIX Two Math","Times New Roman",serif';ix.textBaseline='middle';
+  if(typeof placing==='string')placing.split('\n').forEach((l,k)=>ix.fillText(l,x,y+k*fs*1.3));else ix.drawImage(placing.img,x,y,placing.w,placing.h);ix.restore();dirty=true;endPlace();flash('Deftere eklendi')},true);
+document.addEventListener('paste',e=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;const t=(e.clipboardData||window.clipboardData)?.getData('text');if(t&&t.trim()){e.preventDefault();startPlace(t.trim().slice(0,500))}});
+// ===== brushes / paint mode =====
+const BT=[['round','Yuvarlak fırça'],['water','Sulu boya'],['oil','Yağlı boya'],['acrylic','Akrilik'],['callig','Kaligrafi'],['air','Sprey'],['charcoal','Kömür'],['crayon','Mum boya'],['sketch','Eskiz kalemi'],['stipple','Benek'],['splat','Sıçratma'],['smudge','Karıştırma'],['soft','Yumuşak silgi'],['fill','Boya kovası'],['pick','Damlalık']];
+const ARTPAL=['#ffffff','#f3ead7','#fff200','#ffd000','#ff9f1c','#ff5a1f','#e10600','#b3001b','#7a0019','#ff5fa2','#c2185b','#8e24aa','#5e35b1','#283593','#1e3a8a','#1565c0','#0288d1','#00acc1','#00897b','#2e7d32','#558b2f','#9ccc65','#827717','#c0a062','#a0522d','#8b4513','#5d3a1a','#3e2723','#e0b090','#d4a373','#9e9e9e','#616161','#37474f','#212121','#000000','#4b5320'];
+st.brush=Object.assign({t:'round',size:24,op:85,hard:40,col:'#1565c0',recent:[]},st.brush||{});
+const hex2rgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+const shade=(h,a)=>{const[r,g,b]=hex2rgb(h),f=v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a))));return`rgb(${f(r)},${f(g)},${f(b)})`};
+const rgba=(h,a)=>{const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`};
+const SPC={round:.12,water:.22,acrylic:.1,air:.18,charcoal:.18,crayon:.18,stipple:.4,splat:1.4,soft:.12,smudge:.12};
+function brushDab(c,x,y,S){const w=S.w,col=S.col,R=w/2;
+  switch(S.t){
+    case 'round':case 'acrylic':case 'soft':{const hard=S.t==='acrylic'?.92:S.hard/100;if(hard>=.98){c.fillStyle=S.t==='soft'?'#000':col;c.beginPath();c.arc(x,y,R,0,7);c.fill();break}
+      const g=c.createRadialGradient(x,y,0,x,y,R),cc=S.t==='soft'?'#000000':col;g.addColorStop(0,rgba(cc,1));g.addColorStop(Math.max(.01,hard),rgba(cc,S.t==='soft'?.5:1));g.addColorStop(1,rgba(cc,0));c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill();
+      if(S.t==='acrylic'){c.save();c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<w/3;k++){const a=Math.random()*6.28,r=Math.random()*R;if(hash((x+Math.cos(a)*r)*.7,(y+Math.sin(a)*r)*.7)<.25)c.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1.2,1.2)}c.restore()}break}
+    case 'water':{const r=R*(.85+Math.random()*.3),ox=(Math.random()-.5)*R*.15,oy=(Math.random()-.5)*R*.15;const g=c.createRadialGradient(x+ox,y+oy,r*.2,x+ox,y+oy,r);g.addColorStop(0,rgba(col,.07));g.addColorStop(.85,rgba(col,.13));g.addColorStop(1,rgba(col,.0));c.fillStyle=g;c.beginPath();c.arc(x+ox,y+oy,r,0,7);c.fill();
+      if(Math.random()<.3){c.strokeStyle=rgba(col,.03);c.lineWidth=1;c.beginPath();c.arc(x+ox,y+oy,r*.92,0,7);c.stroke()}break}
+    case 'air':{const n=Math.max(4,Math.round(w*.9));c.fillStyle=col;for(let k=0;k<n;k++){const a=Math.random()*6.283,r=R*Math.sqrt(-2*Math.log(Math.random()+1e-9))*.45;if(r>R)continue;c.globalAlpha=.25+Math.random()*.4;c.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1,1)}c.globalAlpha=1;break}
+    case 'charcoal':case 'crayon':{const C=S.t==='charcoal',n=Math.max(3,Math.round(w*(C?1.2:1.5)));c.fillStyle=col;for(let k=0;k<n;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(hash(px*(C?.8:.4),py*(C?.8:.4))<(C?.3:.42))continue;c.globalAlpha=C?.25+Math.random()*.35:.5+Math.random()*.4;const d=C?1+Math.random()*1.5:1.2+Math.random()*2;c.fillRect(px-d/2,py-d/2,d,d)}
+      if(C){c.globalAlpha=.035;c.beginPath();c.arc(x,y,R*1.1,0,7);c.fill()}c.globalAlpha=1;break}
+    case 'stipple':{c.fillStyle=col;for(let k=0;k<3;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R;c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,.8+Math.random()*Math.max(1,w/10),0,7);c.fill()}break}
+    case 'splat':{c.fillStyle=col;const n=2+Math.floor(Math.random()*4);for(let k=0;k<n;k++){const a=Math.random()*6.283,r=Math.random()*R*1.6,s=Math.random()*Math.max(1.5,w/5);c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,s,0,7);c.fill();
+      if(Math.random()<.4){c.globalAlpha=.6;for(let j=0;j<4;j++){c.beginPath();c.arc(x+Math.cos(a)*(r+s+j*s*.7),y+Math.sin(a)*(r+s+j*s*.7),s*.25,0,7);c.fill()}c.globalAlpha=1}}break}
+  }}
+function brushSeg(c,a,b,S){const t=S.t,w=S.w;
+  if(t==='oil'){if(!S.br){S.br=Array.from({length:Math.max(4,Math.round(w/2.2))},()=>({o:(Math.random()-.5)*w,s:(Math.random()-.5)*.35,lw:.8+Math.random()*Math.max(1,w/9),a:.75+Math.random()*.25}));S.d=0}
+    const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01&&S.started)return;S.started=true;const nx=L?-(b[1]-a[1])/L:0,ny=L?(b[0]-a[0])/L:1;S.d+=L;const paint=Math.max(.25,1-S.d/(w*45));
+    c.lineCap='round';for(const q of S.br){c.strokeStyle=shade(S.col,q.s);c.globalAlpha=q.a*paint*(hash(q.o*7,S.d*.3)<.08?.2:1);c.lineWidth=q.lw;c.beginPath();c.moveTo(a[0]+nx*q.o,a[1]+ny*q.o);c.lineTo(b[0]+nx*q.o,b[1]+ny*q.o);c.stroke()}c.globalAlpha=1;return}
+  if(t==='callig'){const an=-0.7,ox=Math.cos(an)*w/2,oy=Math.sin(an)*w/2;c.fillStyle=S.col;c.beginPath();c.moveTo(a[0]-ox,a[1]-oy);c.lineTo(a[0]+ox,a[1]+oy);c.lineTo(b[0]+ox,b[1]+oy);c.lineTo(b[0]-ox,b[1]-oy);c.closePath();c.fill();c.strokeStyle=S.col;c.lineWidth=.6;c.stroke();return}
+  if(t==='sketch'){c.strokeStyle=S.col;c.lineCap='round';for(let k=0;k<2;k++){c.globalAlpha=.35+Math.random()*.3;c.lineWidth=Math.max(.6,w/8)*(.6+Math.random()*.6);const j=()=>(Math.random()-.5)*Math.max(.6,w/10);c.beginPath();c.moveTo(a[0]+j(),a[1]+j());c.lineTo(b[0]+j(),b[1]+j());c.stroke()}c.globalAlpha=1;return}
+  const sp=Math.max(1,w*(SPC[t]||.15)),L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(S.acc==null){S.acc=0;if(t==='smudge')smudgeStep(a,a,S);else brushDab(c,a[0],a[1],S)}
+  let d=sp-S.acc;let prev=a;while(d<=L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;if(t==='smudge'){smudgeStep(prev,[x,y],S);prev=[x,y]}else brushDab(c,x,y,S);d+=sp}S.acc=L-(d-sp)}
+const scr=document.createElement('canvas');
+function smudgeStep(a,b,S){const s=Math.max(4,Math.round(S.w)),sd=Math.round(s*DPR);if(scr.width!==sd){scr.width=sd;scr.height=sd}const sc=scr.getContext('2d');sc.clearRect(0,0,sd,sd);
+  sc.drawImage(ink,Math.round((a[0]-s/2)*DPR),Math.round((a[1]-s/2)*DPR),sd,sd,0,0,sd,sd);
+  ix.save();ix.beginPath();ix.arc(b[0],b[1],s/2,0,7);ix.clip();ix.globalAlpha=.55*(S.op/100);ix.drawImage(scr,0,0,sd,sd,b[0]-s/2,b[1]-s/2,s,s);ix.restore()}
+function floodFill(x,y){const w=ink.width,h=ink.height,px=Math.floor(x*DPR),py=Math.floor(y*DPR);if(px<0||py<0||px>=w||py>=h)return;
+  const im=ix.getImageData(0,0,w,h),d=new Uint32Array(im.data.buffer),t=d[py*w+px],[r,g,b]=hex2rgb(st.brush.col),A=Math.round(255*st.brush.op/100);
+  const fill=(A<<24|b<<16|g<<8|r)>>>0;if(t===fill)return;const tr=t&255,tg=t>>8&255,tb=t>>16&255,ta=t>>>24,tol=48;
+  const match=i=>{const v=d[i];return Math.abs((v&255)-tr)+Math.abs((v>>8&255)-tg)+Math.abs((v>>16&255)-tb)+Math.abs((v>>>24)-ta)*2<=tol};
+  const seen=new Uint8Array(w*h),stack=[px,py];
+  while(stack.length){let yy=stack.pop(),xx=stack.pop(),i=yy*w+xx;while(xx>=0&&match(i)&&!seen[i]){xx--;i--}xx++;i++;let up=false,dn=false;
+    while(xx<w&&match(i)&&!seen[i]){d[i]=fill;seen[i]=1;
+      if(yy>0){const j=i-w;if(match(j)&&!seen[j]){if(!up){stack.push(xx,yy-1);up=true}}else up=false}
+      if(yy<h-1){const j=i+w;if(match(j)&&!seen[j]){if(!dn){stack.push(xx,yy+1);dn=true}}else dn=false}xx++;i++}}
+  ix.putImageData(im,0,0)}
+function pickColor(x,y){const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');const sx=Math.floor(x*DPR),sy=Math.floor(y*DPR);g.drawImage(bgc,sx,sy,1,1,0,0,1,1);g.drawImage(ink,sx,sy,1,1,0,0,1,1);
+  const p=g.getImageData(0,0,1,1).data;setBrushColor('#'+[p[0],p[1],p[2]].map(v=>v.toString(16).padStart(2,'0')).join(''))}
+let BS=null;
+function brushStart(x,y){const b=st.brush,t=b.t;
+  if(t==='fill'){floodFill(x,y);dirty=true;return false}if(t==='pick'){pickColor(x,y);return false}
+  BS={t,w:Math.max(1,b.size),col:b.col,hard:b.hard,op:b.op,last:[x,y]};
+  if(t==='smudge'||t==='soft'){if(t==='soft'){tx.clearRect(0,0,W,H);tmp.style.opacity=b.op/100;tmp.style.mixBlendMode='normal';BS.erase=true;brushSeg(tx,[x,y],[x,y],BS)}return true}
+  tx.clearRect(0,0,W,H);tmp.style.opacity=b.op/100;tmp.style.mixBlendMode=t==='water'?'multiply':'normal';brushSeg(tx,[x,y],[x,y],BS);return true}
+function brushMove(pts){if(!BS)return;for(const p of pts){brushSeg(BS.t==='smudge'?ix:tx,BS.last,p,BS);BS.last=p}}
+function brushEnd(){if(!BS)return;if(BS.t!=='smudge'){ix.save();ix.globalAlpha=BS.op/100;ix.globalCompositeOperation=BS.erase?'destination-out':BS.t==='water'?'multiply':'source-over';ix.drawImage(tmp,0,0,W,H);ix.restore();tx.clearRect(0,0,W,H)}
+  tmp.style.opacity='';tmp.style.mixBlendMode='';if(!BS.erase&&BS.t!=='smudge')addRecent(BS.col);BS=null}
+// panel
+function addRecent(c){const r=st.brush.recent.filter(x=>x!==c);r.unshift(c);st.brush.recent=r.slice(0,10);renderSw()}
+function setBrushColor(c){st.brush.col=c;stateDirty=true;$('bcol').value=c;$('bhex').value=c;renderSw();bPreviews();$('brsw').style.background=c}
+function renderSw(){const one=(c)=>`<button data-c="${c}" style="background:${c}" class="${c.toLowerCase()===st.brush.col.toLowerCase()?'on':''}" title="${c}"></button>`;$('bpal').innerHTML=ARTPAL.map(one).join('');$('brec').innerHTML=st.brush.recent.map(one).join('')||'<span class="bnote">Kullandıkça burada görünür</span>'}
+$('btypes').innerHTML=BT.map(([k,n])=>`<button data-k="${k}"><canvas width="160" height="44"></canvas><span>${n}</span></button>`).join('');
+function bPreviews(){for(const b of $('btypes').children){const cv=b.querySelector('canvas'),c=cv.getContext('2d'),k=b.dataset.k;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,160,44);c.setTransform(2,0,0,2,0,0);c.fillStyle='#fffdf6';c.fillRect(0,0,80,22);
+  if(k==='fill'){c.fillStyle=st.brush.col;c.beginPath();c.moveTo(30,4);c.lineTo(44,11);c.lineTo(34,20);c.lineTo(22,13);c.closePath();c.fill();c.fillRect(46,13,3,6);continue}
+  if(k==='pick'){c.strokeStyle='#33415a';c.lineWidth=2;c.beginPath();c.moveTo(30,18);c.lineTo(46,4);c.stroke();c.fillStyle=st.brush.col;c.beginPath();c.arc(28,18,3.5,0,7);c.fill();continue}
+  if(k==='smudge'||k==='soft'){const g=c.createLinearGradient(8,0,72,0);g.addColorStop(0,st.brush.col);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(8,6,64,10);continue}
+  const S={t:k,w:k==='splat'||k==='stipple'?10:k==='sketch'?6:9,col:st.brush.col,hard:st.brush.hard,op:100};let prev=null;for(let x=8;x<=72;x+=2){const p=[x,11+Math.sin(x/9)*4];if(prev)brushSeg(c,prev,p,S);else brushSeg(c,p,p,S);prev=p}}}
+function bRender(){const b=st.brush;for(const x of $('btypes').children)x.classList.toggle('on',x.dataset.k===b.t);$('bsize').value=b.size;$('bsizev').textContent=b.size;$('bop').value=b.op;$('bopv').textContent=b.op+'%';$('bhard').value=b.hard;$('bhardv').textContent=b.hard+'%';$('bcol').value=b.col;$('bhex').value=b.col;$('brsw').style.background=b.col;
+  $('bhardrow').style.display=b.t==='round'||b.t==='soft'?'':'none'}
+function openBrush(){$('brushpanel').classList.add('open');renderSw();bRender();bPreviews()}
+$('btypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.brush.t=b.dataset.k;st.tool='brush';stateDirty=true;bRender();applyTool()});
+$('bsize').addEventListener('input',e=>{st.brush.size=+e.target.value;$('bsizev').textContent=e.target.value;stateDirty=true});
+$('bop').addEventListener('input',e=>{st.brush.op=+e.target.value;$('bopv').textContent=e.target.value+'%';stateDirty=true});
+$('bhard').addEventListener('input',e=>{st.brush.hard=+e.target.value;$('bhardv').textContent=e.target.value+'%';stateDirty=true;bPreviews()});
+$('bcol').addEventListener('input',e=>setBrushColor(e.target.value));
+$('bhex').addEventListener('change',e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))setBrushColor(v.toLowerCase());else $('bhex').value=st.brush.col});
+for(const id of ['bpal','brec'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBrushColor(b.dataset.c)});
+$('t-br').onclick=()=>{if(st.tool==='brush'&&$('brushpanel').classList.contains('open')){$('brushpanel').classList.remove('open');return}st.tool='brush';stateDirty=true;applyTool();openBrush()};
+$('bclose').onclick=()=>$('brushpanel').classList.remove('open');
+// paint mode per book
+function setArt(on){const b=book(st.tab);b.art=!!on;stateDirty=true;if(on){st.tool='brush';openBrush()}else{if(st.tool==='brush')st.tool='pen';$('brushpanel').classList.remove('open')}applyTool();$('artbtn').classList.toggle('on',!!on)}
+$('artbtn').onclick=()=>setArt(!book(st.tab).art);
+function artSync(){const b=book(st.tab);$('artbtn').classList.toggle('on',!!b.art);if(b.art){if(st.tool==='pen'||st.tool==='hl')st.tool='brush'}else if(st.tool==='brush')st.tool='pen';applyTool()}
+$('brsw').style.background=st.brush.col;
+// archive
+function activeBooks(){return st.books.filter(b=>!b.arch)}
+$('archbtn').onclick=()=>{if(activeBooks().length<=1){flash('Son açık defter arşive kaldırılamaz','#b8504a');return}const b=book(st.tab);b.arch=true;b.archAt=Date.now();
+  const act=activeBooks();st.tab=act[0].id;stateDirty=true;saveState();renderTabs();artSync();loadPage();updArch();flash('"'+(b.name||b.def)+'" arşive kaldırıldı')};
+function updArch(){const n=st.books.filter(b=>b.arch).length;$('archlist').textContent='Arşiv ('+n+')'}
+function renderArch(){const a=st.books.filter(b=>b.arch);$('architems').innerHTML=a.length?a.map(b=>`<div class="ai"><span class="tab ${btype(b)}"><i></i></span><div><b>${esc(b.name||b.def)}</b><small>${esc(TN[btype(b)]||'')}${b.archAt?' · '+new Date(b.archAt).toLocaleDateString('tr-TR'):''}</small></div><button data-i="${b.id}" class="cbtn pri">Geri getir</button></div>`).join(''):'<p class="bnote">Arşiv boş. Kullanmadığınız defterleri "Arşive kaldır" ile buraya taşıyabilirsiniz.</p>'}
+$('archlist').onclick=()=>{renderArch();$('archdlg').classList.add('open')};
+$('archclose').onclick=()=>$('archdlg').classList.remove('open');
+$('architems').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=+b.dataset.i;const bk=book(id);bk.arch=false;delete bk.archAt;
+  await savePage();st.books=[...st.books.filter(x=>x.id!==id),bk];st.tab=id;stateDirty=true;saveState();renderTabs();artSync();loadPage();updArch();$('archdlg').classList.remove('open');flash('"'+(bk.name||bk.def)+'" geri getirildi')});
+
+// clock
+function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('ckhm').textContent=z(d.getHours())+':'+z(d.getMinutes());$('cks').textContent=z(d.getSeconds())}
+tick();setInterval(tick,1000);
+// start
+renderTabs();applyTool();fit();artSync();updArch();
+if(st.saved)$('status').textContent='Kaldığın yerden devam: sayfa '+(cur()+1);
+dbReady.then(async()=>{
+  if(!st.pruned10){const cand=[8,9,10,11,12,13,14,17,18,19];for(const id of cand){const b=book(id);if(!b||b.name||b.pdf||b.def!==defName(id))continue;
+      let used=false;if(db){used=await new Promise(res=>{try{const q=db.transaction('pages').objectStore('pages').count(IDBKeyRange.bound(id+'-',id+'-\uffff'));q.onsuccess=()=>res(q.result>0);q.onerror=()=>res(true)}catch(e){res(true)}})}
+      else{for(let p=0;p<PAGES&&!used;p++){try{if(localStorage.getItem('defter-p-'+key(id,p)))used=true}catch(e){used=true}}}
+      if(!used){st.books=st.books.filter(x=>x.id!==id);delete st.pages[id]}}
+    st.pruned10=true;if(!book(st.tab))st.tab=st.books[0].id;saveState();renderTabs()}
+  loadPage()});
+document.fonts&&document.fonts.ready.then(drawBg);
+}
+</script>
+</body>
+</html>
