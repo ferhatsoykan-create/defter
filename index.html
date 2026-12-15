@@ -428,8 +428,8 @@ function previews(){for(const b of $('ptypes').children){const cv=b.querySelecto
 function openPanel(){const r=$('t-pen').getBoundingClientRect(),pp=$('penpanel');pp.style.top=Math.max(4,Math.min(innerHeight-pp.offsetHeight-8,r.top))+'px';pp.classList.add('open');previews();const pr=pp.getBoundingClientRect();pp.style.top=Math.max(4,Math.min(innerHeight-pr.height-8,r.top))+'px'}
 $('pensw').onclick=e=>{e.stopPropagation();if(st.tool!=='pen')setTool('pen');$('penpanel').classList.contains('open')?$('penpanel').classList.remove('open'):openPanel()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#penpanel,#pensw,#t-pen')&&$('penpanel').classList.contains('open')){$('penpanel').classList.remove('open');if(e.target.closest('#page'))e.stopPropagation()}},true);
-$('ptypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ptype=b.dataset.k;st.tool='pen';if(st.ptype==='pastel'&&st.size<6)st.size=10;if(st.ptype==='kuru'&&st.size<3)st.size=4;stateDirty=true;applyTool()});
-for(const id of ['palv','palp'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pen=b.dataset.c;st.tool='pen';stateDirty=true;applyTool();previews()});
+$('ptypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ptype=b.dataset.k;toolSize('pen');if(st.ptype==='pastel'&&st.size<6)st.size=10;if(st.ptype==='kuru'&&st.size<3)st.size=4;stateDirty=true;applyTool()});
+for(const id of ['palv','palp'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pen=b.dataset.c;toolSize('pen');stateDirty=true;applyTool();previews()});
 function applyTool(){
   $('pensw').style.background=st.pen;$('t-pen').title=(PT.find(p=>p[0]===st.ptype)||PT[0])[1]+' (K) · tekrar tıkla: tür ve renk';
   for(const b of $('ptypes').children)b.classList.toggle('on',b.dataset.k===st.ptype);
@@ -438,15 +438,17 @@ function applyTool(){
   $('penc').value=st.pen;$('hlc').value=st.hl;$('size').value=st.size;showSize();
   pageEl.style.cursor=st.tool==='er'?'cell':'crosshair';
 }
-const setTool=t=>{st.tool=t;if(t==='hl'&&st.size<8)st.size=12;if(t==='pen'&&st.size>8&&(st.ptype||'pen')==='pen')st.size=2;stateDirty=true;applyTool()};
-$('t-pen').onclick=()=>{if(st.tool==='pen'){$('penpanel').classList.contains('open')?$('penpanel').classList.remove('open'):openPanel()}else setTool('pen')};$('t-hl').onclick=()=>setTool('hl');$('t-er').onclick=()=>{st.tool='er';if(st.size<8)st.size=14;stateDirty=true;applyTool()};
-$('penc').addEventListener('input',e=>{st.pen=e.target.value;st.tool='pen';stateDirty=true;applyTool();previews()});
-$('hlc').addEventListener('input',e=>{st.hl=e.target.value;st.tool='hl';stateDirty=true;applyTool()});
-function stepSize(d){st.size=Math.max(0,Math.min(60,st.size+d));stateDirty=true;$('size').value=st.size;showSize()}
+function toolSize(t){if(!st.sizes)st.sizes={};if(['pen','hl','er'].includes(st.tool))st.sizes[st.tool]=st.size;st.tool=t;const v=st.sizes[t];if(v!=null)st.size=v;else if(t==='hl'&&st.size<8)st.size=12;else if(t==='er'&&st.size<8)st.size=14;else if(t==='pen'&&st.size>8&&(st.ptype||'pen')==='pen')st.size=2}
+const setTool=t=>{toolSize(t);stateDirty=true;applyTool()};
+$('t-pen').onclick=()=>{if(st.tool==='pen'){$('penpanel').classList.contains('open')?$('penpanel').classList.remove('open'):openPanel()}else setTool('pen')};$('t-hl').onclick=()=>setTool('hl');$('t-er').onclick=()=>setTool('er');
+$('penc').addEventListener('input',e=>{st.pen=e.target.value;toolSize('pen');stateDirty=true;applyTool();previews()});
+$('hlc').addEventListener('input',e=>{st.hl=e.target.value;toolSize('hl');stateDirty=true;applyTool()});
+function memSize(){if(['pen','hl','er'].includes(st.tool)){if(!st.sizes)st.sizes={};st.sizes[st.tool]=st.size}}
+function stepSize(d){st.size=Math.max(0,Math.min(60,st.size+d));memSize();stateDirty=true;$('size').value=st.size;showSize()}
 {let rt=null,ri=null;const stop=()=>{clearTimeout(rt);clearInterval(ri)};
 for(const [id,d] of [['sz-up',1],['sz-dn',-1]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();stepSize(d);stop();rt=setTimeout(()=>ri=setInterval(()=>stepSize(d),70),400)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stepSize(d)}})}}
 function showSize(){$('sizev').textContent=String(st.size).padStart(2,'0')}
-$('size').addEventListener('input',e=>{st.size=+e.target.value;showSize();stateDirty=true});
+$('size').addEventListener('input',e=>{st.size=+e.target.value;memSize();showSize();stateDirty=true});
 function pushUndo(){undo.push(ix.getImageData(0,0,ink.width,ink.height));if(undo.length>10)undo.shift()}
 function doUndo(){const d=undo.pop();if(d&&d.width===ink.width&&d.height===ink.height){ix.putImageData(d,0,0);dirty=true}}
 $('t-undo').onclick=doUndo;
@@ -456,6 +458,7 @@ function clearPage(){pushUndo();ix.clearRect(0,0,W,H);dirty=true;flash('Sayfa te
 let drawing=null;
 function pos(e){const r=pageEl.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 pageEl.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){e.preventDefault();return} // avuç/parmak/dirsek reddi: sadece kalem (ve fare) çizer
   if(e.button!==0&&e.pointerType==='mouse')return;
   pageEl.setPointerCapture(e.pointerId);pushUndo();
   const [x,y]=pos(e),pr=e.pointerType==='pen'&&e.pressure?e.pressure*2:1;
