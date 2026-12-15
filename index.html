@@ -161,6 +161,9 @@ button{font:inherit;cursor:pointer}
 @media(max-width:600px){.nb{padding:0 6px;font-size:11px}#brand{display:none}#kind{display:none}}
 @media(pointer:coarse){.tb{width:38px;height:38px}#tools{width:44px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+#dpop{position:fixed;z-index:45;max-width:min(340px,92vw);background:#fffdf6;color:#1d2633;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.32);padding:10px 14px;font:15px Nunito,sans-serif;display:none;pointer-events:none;border:2px solid #1565c0}
+#dpop.open{display:block}#dpop .dw{font-weight:800}#dpop .dl{font-size:12px;color:#6b7785;margin-left:8px}#dpop .dt{font-size:20px;font-weight:800;color:#1565c0;margin-top:2px}#dpop .da{font-size:13px;margin-top:5px;color:#37474f}#dpop .da i{color:#8a6a3a;font-style:normal;font-weight:700}
+#dhl{position:absolute;display:none;background:rgba(255,208,0,.38);border-radius:3px;pointer-events:none;z-index:5}#page.dict{cursor:help!important}
 </style>
 </head>
 <body>
@@ -180,6 +183,7 @@ button{font:inherit;cursor:pointer}
     <div id="sizev" title="Kalınlık">02</div>
     <div class="sep"></div>
     <button class="tb" id="t-flib" title="Formül kütüphanesi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l6 7-6 7h10"/></svg>Formül</button>
+    <button class="tb" id="t-dict" title="Sözlük (D): kalemi kelimenin üstüne getir ya da dokun, Türkçesi çıksın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M19 19v2H6"/><path d="M9 13l2.5-6 2.5 6M10 11h3"/></svg>Sözlük</button>
     <button class="tb" id="t-calc" title="Hesap makinesi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h0M15.5 12h.5M8 16h1M12 16h0M15.5 16h.5" stroke-linecap="round"/></svg>Hesap</button>
     <button class="tb" id="t-undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Geri al</button>
     <button class="tb" id="t-clr" title="Sayfayı temizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Temizle</button>
@@ -266,6 +270,7 @@ button{font:inherit;cursor:pointer}
   <div class="bsec">Son kullanılanlar</div><div class="bpal" id="brec"></div>
 </div>
 <div id="archdlg"><div class="ad"><div class="bph"><b>Defter arşivi</b><button id="archclose" aria-label="Kapat">×</button></div><div id="architems"></div></div></div>
+<div id="dpop" role="status" aria-live="polite"></div>
 <div id="toast">Kaydedildi</div>
 <script>
 {
@@ -398,6 +403,7 @@ async function savePage(){
 function isBlank(){const d=ix.getImageData(0,0,ink.width,ink.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}
 function saveState(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}stateDirty=false}
 async function loadPage(){
+  if(window.dictReady)dictClose();
   const t=st.tab,p=cur(),k=key(t,p);
   ix.clearRect(0,0,W,H);undo=[];drawBg();renderNav();
   let url=mem.has(k)?mem.get(k):await idbGet(k);
@@ -880,6 +886,7 @@ renderEq();cshow();
 // keyboard
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&placing){endPlace();return}
+  if(e.key==='Escape'&&dictOn&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){dictSet(false);return}
   const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.type!=='range'&&document.activeElement.type!=='color';
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveAll(true);return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();doUndo();return}
@@ -888,7 +895,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='PageDown')goPage(cur()+1);
   else if(e.key==='ArrowLeft'||e.key==='PageUp')goPage(cur()-1);
   else if(e.key==='Home')goPage(0);else if(e.key==='End')goPage(maxP()-1);
-  else if(e.key==='k'||e.key==='K')setTool('pen');else if(e.key==='f'||e.key==='F')setTool('hl');else if(e.key==='s'||e.key==='S')$('t-er').click();
+  else if(e.key==='k'||e.key==='K')setTool('pen');else if(e.key==='f'||e.key==='F')setTool('hl');else if(e.key==='s'||e.key==='S')$('t-er').click();else if(e.key==='d'||e.key==='D')dictSet(!dictOn);
 });
 // formula library
 const FDATA=`#Matematik > Cebir
@@ -1461,6 +1468,79 @@ dbReady.then(async()=>{
     st.pruned10=true;if(!book(st.tab))st.tab=st.books[0].id;saveState();renderTabs()}
   loadPage()});
 document.fonts&&document.fonts.ready.then(drawBg);
+// ===== sözlük: kalemi kelimenin üstüne getir (ya da dokun) → Türkçesi =====
+let dictOn=false,dHov=null,dTimer=null,dHideT=null,dReq=0,ocrW=null,ocrBusy=false;const pdfTxt=new Map(),trCache=new Map();
+const dhl=document.createElement('div');dhl.id='dhl';pageEl.appendChild(dhl);
+function dictSet(on){dictOn=!!on;$('t-dict').classList.toggle('on',dictOn);pageEl.classList.toggle('dict',dictOn);dictClose();if(dictOn)flash('Sözlük açık: kalemi kelimenin üstüne getir ya da kelimeye dokun','#1565c0')}
+$('t-dict').onclick=()=>dictSet(!dictOn);
+function dictClose(){clearTimeout(dTimer);clearTimeout(dHideT);dHov=null;dReq++;$('dpop').classList.remove('open');dhl.style.display='none'}
+function schedHide(){clearTimeout(dTimer);dHov=null;clearTimeout(dHideT);dHideT=setTimeout(()=>{$('dpop').classList.remove('open');dhl.style.display='none'},900)}
+const WRE=/[\p{L}\p{M}][\p{L}\p{M}\p{N}'’\-]*/gu;
+function cleanWord(s){return (s||'').replace(/^[\-'’]+|[\-'’]+$/g,'')}
+function pageWords(t,p){const k=t+':'+p;if(pdfTxt.has(k))return pdfTxt.get(k);
+  const pr=(async()=>{const d=await pdfDoc(t);const pg=await d.getPage(p+1);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
+    const ms=document.createElement('canvas').getContext('2d'),words=[];
+    for(const it of tc.items){const s=it.str;if(!s||!s.trim()||!it.transform)continue;const m=window.pdfjsLib.Util.transform(vp.transform,it.transform);
+      if(Math.abs(m[1])>Math.abs(m[0])*.2)continue; // döndürülmüş yazıyı atla
+      const fh=Math.hypot(m[2],m[3])||Math.abs(m[0])||10,w=(it.width||0)*vp.scale;if(w<=0)continue;
+      ms.font=fh+'px sans-serif';const T=ms.measureText(s).width||1,f=w/T,x=m[4],y=m[5];
+      for(const mt of s.matchAll(WRE)){const wd=cleanWord(mt[0]);if(!wd)continue;const a=x+ms.measureText(s.slice(0,mt.index)).width*f,b=x+ms.measureText(s.slice(0,mt.index+mt[0].length)).width*f;
+        words.push({s:wd,x0:a,x1:b,y0:y-fh*.9,y1:y+fh*.25})}}
+    pg.cleanup();return {w:vp.width,h:vp.height,words}})();
+  pr.catch(()=>pdfTxt.delete(k));pdfTxt.set(k,pr);return pr}
+function hitWord(pw,x,y){const s=Math.min(VW/pw.w,VH/pw.h),ox=(VW-pw.w*s)/2,px=(x-ox)/s,py=y/s,tol=3/s;let best=null,bd=1e9;
+  for(let i=0;i<pw.words.length;i++){const q=pw.words[i];if(px<q.x0-tol||px>q.x1+tol||py<q.y0-tol||py>q.y1+tol)continue;const d=Math.abs(py-(q.y0+q.y1)/2)+Math.abs(px-(q.x0+q.x1)/2)*.1;if(d<bd){bd=d;best=i}}
+  if(best==null)return null;const q=pw.words[best];return {i:best,s:q.s,ctx:lineCtx(pw.words,q),box:[ox+q.x0*s,q.y0*s,ox+q.x1*s,q.y1*s]}}
+function lineCtx(ws,q){const yc=(q.y0+q.y1)/2,h=q.y1-q.y0;let L=ws.filter(o=>Math.abs((o.y0+o.y1)/2-yc)<h*.45);if(L.length<4)L=ws.filter(o=>Math.abs((o.y0+o.y1)/2-yc)<h*2.6);
+  return L.sort((a,b)=>Math.abs(a.y0-b.y0)>h*.45?a.y0-b.y0:a.x0-b.x0).map(o=>o.s).join(' ').slice(0,300)}
+async function dictAt(e,tap){const [x,y]=pos(e),t=st.tab,p=cur(),b=book(t);let hit=null;
+  if(b&&b.pdf){try{await loadPdfJs();hit=hitWord(await pageWords(t,p),x,y)}catch(_){}if(t!==st.tab||p!==cur()||!dictOn)return}
+  if(!hit){if(tap)ocrAt(x,y);else schedHide();return}
+  clearTimeout(dHideT);const k=t+':'+p+':'+hit.i;if(dHov===k)return;dHov=k;clearTimeout(dTimer);dTimer=setTimeout(()=>dictShow(hit.s,hit.box,hit.ctx),tap?0:200)}
+pageEl.addEventListener('pointerdown',e=>{if(!dictOn||placing||e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;e.stopImmediatePropagation();e.preventDefault();dHov=null;dictAt(e,true)},true);
+pageEl.addEventListener('pointermove',e=>{if(!dictOn||e.pointerType==='touch'||ocrBusy)return;dictAt(e,false)});
+pageEl.addEventListener('pointerleave',e=>{if(dictOn&&e.pointerType!=='touch'&&!ocrBusy)schedHide()});
+function langName(c){try{return new Intl.DisplayNames(['tr'],{type:'language'}).of(c)}catch(e){return c}}
+const GT='https://translate.googleapis.com/translate_a/single?client=gtx&tl=tr&hl=tr';const langCache=new Map();
+// tek kelimenin dili tek başına yanlış tahmin edilebiliyor (Haus → Hmong); bu yüzden dili kelimenin bulunduğu satırdan buluyoruz
+function detectLang(ctx){if(!ctx||ctx.split(' ').length<3)return Promise.resolve('auto');if(langCache.has(ctx))return langCache.get(ctx);
+  const pr=fetch(GT+'&sl=auto&dt=t&q='+encodeURIComponent(ctx)).then(r=>r.ok?r.json():null).then(j=>j&&typeof j[2]==='string'?j[2]:'auto').catch(()=>'auto');langCache.set(ctx,pr);if(langCache.size>200)langCache.delete(langCache.keys().next().value);return pr}
+async function translate(w,ctx){const sl=await detectLang(ctx),k=sl+':'+w.toLowerCase();if(trCache.has(k))return trCache.get(k);
+  const pr=(async()=>{const q=encodeURIComponent(w);
+    try{const r=await fetch(GT+'&sl='+sl+'&dt=t&dt=bd&q='+q);if(!r.ok)throw 0;const j=await r.json();const tr=(j[0]||[]).map(x=>x&&x[0]||'').join('').trim();if(!tr)throw 0;
+      return {tr,lang:sl!=='auto'?sl:j[2],alts:(j[1]||[]).map(g=>[g[0],(g[1]||[]).slice(0,5)])}}catch(e){}
+    try{const r=await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl='+sl+'&tl=tr&q='+q);if(!r.ok)throw 0;const j=await r.json();let tr='',lang='';
+      if(Array.isArray(j)){if(Array.isArray(j[0])){tr=j[0][0];lang=j[0][1]}else tr=j[0]}else if(j&&j.sentences){tr=j.sentences.map(s=>s.trans||'').join('');lang=j.src}if(tr)return {tr,lang:sl!=='auto'?sl:lang,alts:[]}}catch(e){}
+    try{const r=await fetch('https://api.mymemory.translated.net/get?langpair='+(sl!=='auto'?sl:'Autodetect')+'|tr&q='+q);if(!r.ok)throw 0;const j=await r.json();const tr=j.responseData&&j.responseData.translatedText;if(tr)return {tr,lang:sl!=='auto'?sl:'',alts:[]}}catch(e){}
+    throw new Error('Çeviri alınamadı. İnternet bağlantını kontrol et.')})();
+  pr.catch(()=>trCache.delete(k));trCache.set(k,pr);return pr}
+function dictPlace(box){const r=pageEl.getBoundingClientRect(),pp=$('dpop');const bw=pp.offsetWidth,bh=pp.offsetHeight;let left=r.left+(box[0]+box[2])/2-bw/2;left=Math.max(6,Math.min(innerWidth-bw-6,left));
+  let top=r.top+box[1]-bh-10;if(top<6)top=r.top+box[3]+10;pp.style.left=left+'px';pp.style.top=Math.min(innerHeight-bh-6,top)+'px'}
+async function dictShow(w,box,ctx){const id=++dReq,pp=$('dpop');w=cleanWord(w);if(!w)return;
+  dhl.style.cssText=`display:block;left:${box[0]-2}px;top:${box[1]-1}px;width:${box[2]-box[0]+4}px;height:${box[3]-box[1]+2}px`;
+  pp.innerHTML=`<div><span class="dw">${esc(w)}</span></div><div class="dt dl2">…</div>`;pp.classList.add('open');dictPlace(box);
+  try{const r=await translate(w,ctx);if(id!==dReq)return;
+    const same=r.lang==='tr'||r.tr.toLowerCase()===w.toLowerCase();
+    pp.innerHTML=`<div><span class="dw">${esc(w)}</span>${r.lang?`<span class="dl">${esc(langName(r.lang))}</span>`:''}</div><div class="dt">${esc(r.tr)}</div>`+
+      (same&&r.lang==='tr'?'<div class="da">Bu kelime zaten Türkçe.</div>':'')+
+      r.alts.slice(0,3).map(([pos,l])=>`<div class="da"><i>${esc(pos)}:</i> ${esc(l.join(', '))}</div>`).join('');
+    dictPlace(box)}catch(e){if(id!==dReq)return;pp.innerHTML=`<div><span class="dw">${esc(w)}</span></div><div class="da">${esc(e.message||String(e))}</div>`;dictPlace(box)}}
+// PDF'te metin yoksa (taranmış sayfa, el yazısı, deftere eklenen yazı): dokununca yazı tanıma (OCR) dene
+function loadTess(){if(window.Tesseract)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Yazı tanıma yüklenemedi'));document.head.appendChild(sc)})}
+async function ocrAt(x,y){if(ocrBusy)return;ocrBusy=true;const id=++dReq;const cw=Math.min(VW,420),ch=Math.min(VH,120),x0=Math.max(0,Math.min(VW-cw,x-cw/2)),y0=Math.max(0,Math.min(VH-ch,y-ch/2)),S=2;
+  const c=document.createElement('canvas');c.width=cw*S;c.height=ch*S;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  g.drawImage(bgc,x0*DPR,y0*DPR,cw*DPR,ch*DPR,0,0,c.width,c.height);g.drawImage(ink,x0*DPR,y0*DPR,cw*DPR,ch*DPR,0,0,c.width,c.height);
+  const box=[x-20,y-12,x+20,y+12],pp=$('dpop');dhl.style.display='none';
+  pp.innerHTML='<div class="da">Yazı okunuyor…</div>';pp.classList.add('open');dictPlace(box);
+  try{await loadTess();if(!ocrW)ocrW=window.Tesseract.createWorker('eng+tur');const wk=await ocrW;const {data}=await wk.recognize(c);if(id!==dReq)return;
+    let best=null,bd=1e9;for(const wd of data.words||[]){const s=cleanWord((wd.text||'').match(WRE)?.join('')||'');if(!s||wd.confidence<30)continue;const b=wd.bbox,bx=[x0+b.x0/S,y0+b.y0/S,x0+b.x1/S,y0+b.y1/S];
+      const dx=x<bx[0]?bx[0]-x:x>bx[2]?x-bx[2]:0,dy=y<bx[1]?bx[1]-y:y>bx[3]?y-bx[3]:0,d=dx+dy*2;if(d<bd){bd=d;best={s,box:bx}}}
+    const octx=(data.words||[]).filter(wd=>wd.confidence>=30).map(wd=>wd.text).join(' ').slice(0,300);
+    if(!best||bd>24){pp.innerHTML='<div class="da">Burada okunabilir bir kelime bulunamadı.</div>';dictPlace(box);return}
+    ocrBusy=false;dHov=null;dictShow(best.s,best.box,octx)}
+  catch(e){ocrW=null;if(id===dReq){pp.innerHTML=`<div class="da">${esc(e.message||'Yazı tanıma çalışmadı')}</div>`;dictPlace(box)}}
+  finally{ocrBusy=false}}
+var dictReady=true;
 }
 </script>
 </body>
