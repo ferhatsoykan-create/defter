@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ferhat.defter'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.ferhat.defter'
+        minSdk 24
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName System.getenv('VERSION_NAME') ?: '1.0'
+    }
+
+    // Sabit imza: yeni sürümler eskisinin üzerine (veriler silinmeden) kurulabilsin diye.
+    signingConfigs {
+        defter {
+            storeFile file('defter.keystore')
+            storePassword 'defter123'
+            keyAlias 'defter'
+            keyPassword 'defter123'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.defter }
+        release {
+            signingConfig signingConfigs.defter
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Uygulamanın kendisi depodaki index.html; her derlemede assets'e kopyalanır.
+tasks.register('copyWeb', Copy) {
+    from(rootProject.file('../index.html'))
+    into(layout.projectDirectory.dir('src/main/assets'))
+}
+preBuild.dependsOn copyWeb
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}
