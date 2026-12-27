@@ -77,9 +77,15 @@ class InkReader {
                     out.put(c);
                     line(lines, n + 1, out, reply);
                 })
-                .addOnFailureListener(e -> reply.send("err", "yazı okunamadı"));
+                .addOnFailureListener(e -> skip(lines, n, out, reply));
         } catch (Exception e) {
-            reply.send("err", "yazı okunamadı");
+            skip(lines, n, out, reply);
         }
+    }
+
+    /** Okunamayan satır boş kalır, öbür satırlar okunmaya devam eder. */
+    private void skip(JSONArray lines, int n, JSONArray out, Reply reply) {
+        out.put(new JSONArray());
+        line(lines, n + 1, out, reply);
     }
 }
