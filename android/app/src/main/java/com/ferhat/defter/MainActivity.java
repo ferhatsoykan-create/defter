@@ -17,6 +17,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Display;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -76,6 +78,19 @@ public class MainActivity extends Activity {
         "   fr.readAsDataURL(b)});return}" +
         " return oc.apply(this,arguments)};})();";
 
+    /** Aynı çözünürlükteki en yüksek yenileme hızını ister (Tab S10 Ultra'da 120 Hz). */
+    private void fastestScreen() {
+        Display d = getWindowManager().getDefaultDisplay();
+        Display.Mode now = d.getMode(), best = now;
+        for (Display.Mode m : d.getSupportedModes())
+            if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight()
+                && m.getRefreshRate() > best.getRefreshRate() + 1) best = m;
+        if (best == now) return;
+        WindowManager.LayoutParams a = getWindow().getAttributes();
+        a.preferredDisplayModeId = best.getModeId();
+        getWindow().setAttributes(a);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -86,6 +101,13 @@ public class MainActivity extends Activity {
 
         web = new WebView(this);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // Kalem gecikmesi: hareketleri ekran karesini beklemeden sayfaya ilet, ekranı en yüksek hızında çalıştır.
+        web.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN && e.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS)
+                v.requestUnbufferedDispatch(e);
+            return false;
+        });
+        fastestScreen();
         root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
