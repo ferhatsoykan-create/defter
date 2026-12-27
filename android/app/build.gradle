@@ -37,6 +37,11 @@ android {
 // Uygulamanın kendisi depodaki index.html; her derlemede assets'e kopyalanır.
 tasks.register('copyWeb', Copy) {
     from(rootProject.file('../index.html'))
+    // Sol üstteki sürüm yazısı her zaman APK'nın gerçek sürümünü göstersin.
+    def ver = System.getenv('VERSION_NAME') ?: '1.0'
+    inputs.property('ver', ver)
+    filteringCharset = 'UTF-8'
+    filter { line -> line.replaceAll('<span id="ver">[^<]*</span>', '<span id="ver">V' + ver + '</span>') }
     into(layout.projectDirectory.dir('src/main/assets'))
 }
 preBuild.dependsOn copyWeb
