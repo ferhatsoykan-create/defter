@@ -8,7 +8,6 @@ import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModel
 import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognizer;
 import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognizerOptions;
 import com.google.mlkit.vision.digitalink.recognition.Ink;
-import com.google.mlkit.vision.digitalink.recognition.RecognitionCandidate;
 import com.google.mlkit.vision.digitalink.recognition.RecognitionContext;
 import com.google.mlkit.vision.digitalink.recognition.WritingArea;
 
@@ -74,7 +73,7 @@ class InkReader {
             reader.recognize(ink.build(), ctx)
                 .addOnSuccessListener(r -> {
                     JSONArray c = new JSONArray();
-                    for (RecognitionCandidate x : r.getCandidates()) c.put(x.getText());
+                    for (int i = 0; i < r.getCandidates().size(); i++) c.put(r.getCandidates().get(i).getText());
                     out.put(c);
                     line(lines, n + 1, out, reply);
                 })

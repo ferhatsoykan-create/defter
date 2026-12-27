@@ -2009,7 +2009,7 @@ function inkColor(M){const n=new Map();for(let i=0;i<M.d.length;i+=4){if(M.d[i+3
 // yazıyı el yazısının boyuna ve yerine oturtur; B: satırların [üst,alt] sınırları, sayfa biriminde
 function txtLike(lines,B,x,col){const c=document.createElement('canvas').getContext('2d');c.textBaseline='middle';c.font=OFONT.replace('{}',100);const m=lines.map(l=>c.measureText(l)),S=m.map((q,i)=>(B[i][1]-B[i][0])/Math.max(20,q.actualBoundingBoxAscent+q.actualBoundingBoxDescent)*100).sort((a,b)=>a-b);
   let fs=Math.max(9,Math.min(240,S[S.length>>1]));const wide=Math.max(...m.map(q=>q.width))/100;if(wide*fs+8>PW)fs=(PW-8)/wide;fs=Math.round(fs*2)/2;const nw=Math.ceil(wide*fs)+8,h=Math.ceil(lines.length*fs*1.3),mid=(B[0][0]+B[0][1])/2+(m[0].actualBoundingBoxAscent-m[0].actualBoundingBoxDescent)/2*fs/100;
-  return {t:'txt',txt:lines.join('\n'),fs,col,lines,nw,w:nw,h,r:0,x:Math.max(0,Math.min(PW-nw,x-4)),y:Math.max(0,mid-fs*.65)}}
+  return {t:'txt',txt:lines.join('\n'),fs,col,lines,nw,w:nw,h,r:0,x:Math.max(0,Math.min(PW-nw,x-4+Math.min(...m.map(q=>q.actualBoundingBoxLeft))*fs/100)),y:Math.max(0,mid-fs*.65)}}
 const inkWait=new Map();let inkN=0;
 window.defterInk=(id,kind,data)=>{const w=inkWait.get(id);if(!w)return;if(kind==='dl'){flash('Türkçe yazı tanıma ilk kez indiriliyor (yaklaşık 20 MB), biraz bekle','#1565c0');return}inkWait.delete(id);kind==='ok'?w[0](JSON.parse(data)):w[1](new Error(data))};
 const recognize=q=>new Promise((res,rej)=>{const id=++inkN;inkWait.set(id,[res,rej]);APP.recognizeInk(id,JSON.stringify(q))});
