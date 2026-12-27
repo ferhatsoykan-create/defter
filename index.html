@@ -170,7 +170,7 @@ button{font:inherit;cursor:pointer}
 #flt i[data-c="00"]{left:0;top:0;cursor:nwse-resize}#flt i[data-c="10"]{left:100%;top:0;cursor:nesw-resize}#flt i[data-c="01"]{left:0;top:100%;cursor:nesw-resize}#flt i[data-c="11"]{left:100%;top:100%;cursor:nwse-resize}
 .pill{position:fixed;left:50%;transform:translateX(-50%);background:#24496d;color:#fff;padding:6px 8px;border-radius:14px;font-weight:700;font-size:13px;z-index:26;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:calc(100vw - 100px)}
 .pill.open{display:flex}.pill button{border:0;border-radius:999px;background:#fff;color:#24496d;font-weight:800;font-size:13px;padding:0 13px;height:34px}.pill button.pri{background:var(--acc);color:#1d2633}.pill button.danger{background:#b8504a;color:#fff}
-#fltbar{top:calc(66px + var(--strip,0px))}#selbar{bottom:46px;padding-left:14px}#selbar button{height:28px}
+#f-alt{display:contents}#fltbar{top:calc(66px + var(--strip,0px))}#selbar{bottom:46px;padding-left:14px}#selbar button{height:28px}
 #zoomchip{position:fixed;right:10px;bottom:46px;z-index:24;border:0;border-radius:999px;background:#24496d;color:#fff;font-weight:800;font-size:13px;height:34px;padding:0 14px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}#zoomchip.open{display:block}
 #shplab{position:fixed;z-index:27;background:#1d2633;color:#fff;font:700 13px ui-monospace,Menlo,Consolas,monospace;border-radius:8px;padding:3px 8px;pointer-events:none;display:none;white-space:nowrap}
 #shppanel{position:fixed;left:48px;top:120px;z-index:25;background:#1d2633;color:#fff;border-radius:14px;padding:10px 12px 12px;width:250px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}#shppanel.open{display:block}
@@ -212,7 +212,7 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <div id="strip"><b id="stripb"></b><span id="stripc"></span></div>
-<header id="top"><div id="brand">Defter <span id="ver">V1.8</span></div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
+<header id="top"><div id="brand">Defter <span id="ver">V1.9</span></div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
 <div id="main">
   <aside id="tools" aria-label="Araçlar">
     <button class="tb" id="t-undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Geri al</button>
@@ -328,8 +328,8 @@ button{font:inherit;cursor:pointer}
 <div id="plandlg" class="ovl"><div class="ad"><div class="bph"><b>Ders programı ve hatırlatma</b><button data-x aria-label="Kapat">×</button></div><div id="pltabs"><button class="cbtn" data-t="todo">Ödev ve sınav</button><button class="cbtn" data-t="week">Ders programı</button></div>
   <div id="pl-todo"><div class="fgrid"><label>Tür<select id="td-k"><option>Ödev</option><option>Sınav</option><option>Diğer</option></select></label><label style="grid-column:span 2">Ne?<input id="td-n" maxlength="120" placeholder="Örn. Matematik 2. yazılı" autocomplete="off"></label><label>Tarih<input type="date" id="td-d"></label><label>Saat<input type="time" id="td-t" value="09:00"></label><label>Hatırlat<select id="td-l"><option value="0">Vaktinde</option><option value="60">1 saat önce</option><option value="1440" selected>1 gün önce</option><option value="2880">2 gün önce</option><option value="10080">1 hafta önce</option></select></label></div><button class="cbtn pri" id="td-add" style="width:100%;margin-bottom:10px">Ekle</button><div id="tdlist"></div></div>
   <div id="pl-week" hidden><div class="fgrid"><label>Gün<select id="wk-d"><option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option><option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option></select></label><label>Saat<input type="time" id="wk-t" value="08:30"></label><label style="grid-column:span 2">Ders<input id="wk-n" maxlength="60" list="wk-names" placeholder="Örn. Matematik" autocomplete="off"><datalist id="wk-names"></datalist></label></div><button class="cbtn pri" id="wk-add" style="width:100%;margin-bottom:10px">Derse ekle</button><div id="wk"></div><label class="ck"><input type="checkbox" id="wk-r"> Her dersten 10 dakika önce bildir</label><p>Dersin adına dokununca aynı adlı defter açılır.</p></div><p id="plnote"></p></div></div>
-<div id="fltbar" class="pill"><button id="f-ok" class="pri">Bitti</button><button id="f-ed">Düzenle</button><button id="f-cp">Kopyala</button><button id="f-ro">Döndür</button><button id="f-del" class="danger">Sil</button><button id="f-no">Vazgeç</button></div>
-<div id="selbar" class="pill"><span>Kalemle çevrele ya da fotoğrafa, metne dokun</span><button id="s-paste">Yapıştır</button></div>
+<div id="fltbar" class="pill"><button id="f-ok" class="pri">Bitti</button><button id="f-txt">Yazıya çevir</button><span id="f-alt"></span><button id="f-ed">Düzenle</button><button id="f-cp">Kopyala</button><button id="f-ro">Döndür</button><button id="f-del" class="danger">Sil</button><button id="f-no">Vazgeç</button></div>
+<div id="selbar" class="pill"><span>Yazıyı kalemle çevrele ya da fotoğrafa, metne dokun</span><button id="s-paste">Yapıştır</button></div>
 <button id="zoomchip" title="Normal boyuta dön"></button><div id="shplab"></div>
 <div id="shppanel" role="dialog" aria-label="Cetvel ve şekiller"><div id="shtypes"></div><label><input type="checkbox" id="sh-snap"> Karelere yapış</label><label><input type="checkbox" id="sh-dash"> Kesikli çizgi</label><label><input type="checkbox" id="sh-fill"> İçini hafif boya</label></div>
 <div id="txtdlg" class="ovl"><div class="ad"><div class="bph"><b>Metin kutusu</b><button id="txtclose" aria-label="Kapat">×</button></div><textarea id="txti" rows="4" placeholder="Yazını buraya yaz"></textarea>
@@ -356,7 +356,7 @@ const book=id=>st.books.find(b=>b.id===id);
 const cur=()=>st.pages[st.tab]||0;
 if(!book(st.tab)||book(st.tab).arch)st.tab=(st.books.find(b=>!b.arch)||st.books[0]).id;
 if(!st.named6){const DN={'Kareli 1':'Matematik','Kareli 2':'Fizik','Kareli 3':'Kimya','Kareli 4':'Biyoloji','Çizgili 1':'Türkçe','Çizgili 2':'Sosyal'};for(const b of st.books)if(!b.name&&DN[b.def])b.name=DN[b.def];st.named6=true}
-let dirty=false,stateDirty=false,objs=[],pObjs=objs,flt=null,loading='ilk',pinned=false,drawing=null,placing=null,pend=false,base=null,hist={u:[],r:[]};const hists=new Map();
+let dirty=false,stateDirty=false,objs=[],pObjs=objs,flt=null,loading='ilk',pinned=false,strk=[],strkCh=false,drawing=null,placing=null,pend=false,base=null,hist={u:[],r:[]};const hists=new Map();
 const mem=new Map();
 // IndexedDB
 let db=null;
@@ -467,7 +467,7 @@ $('tabs').addEventListener('dblclick',e=>{const b=e.target.closest('.tab');if(b)
 async function savePage(){
   fltDone();commitHist();if(!dirty)return;dirty=false;
   const t=st.tab,p=cur(),k=key(t,p);
-  const blank=isBlank();const url=blank?null:{u:ink.toDataURL('image/png'),d:DPR,v:[PW,PH]};if(url)pinned=true;
+  const blank=isBlank();if(blank&&strk.length){strk=[];strkCh=true}if(strkCh&&db){strkCh=false;idbPut('st-'+k,strk.length?strk.slice():null)}const url=blank?null:{u:ink.toDataURL('image/png'),d:DPR,v:[PW,PH]};if(url)pinned=true;
   mem.set(k,url);const ok=await idbPut(k,url);
   if(!db){try{url?localStorage.setItem('defter-p-'+k,JSON.stringify(url)):localStorage.removeItem('defter-p-'+k)}catch(e){flash('Depolama dolu!','#b8504a')}}
   return ok;
@@ -477,11 +477,11 @@ function saveState(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}s
 async function loadPage(){
   if(window.dictReady)dictClose();
   const t=st.tab,p=cur(),k=key(t,p),b=book(t),tok=loading={};const stale=()=>loading!==tok;
-  if(flt)fltHide();ix.clearRect(0,0,W,H);objs=[];pinned=false;useHist(k);renderNav();markSync();recBadge();
+  if(flt)fltHide();ix.clearRect(0,0,W,H);objs=[];strk=[];strkCh=false;pinned=false;useHist(k);renderNav();markSync();recBadge();
   let url=mem.has(k)?mem.get(k):await idbGet(k);
   if(!url&&!db){try{url=JSON.parse(localStorage.getItem('defter-p-'+k)||'null')}catch(e){}}
   const im=await getObjs(k),leg=typeof url==='string',img=url?await loadImg(leg?url:url.u).catch(()=>null):null;
-  if(im)await ensureImgs(im.a);if(stale())return;
+  const sk=db?await idbGet('st-'+k):null;if(im)await ensureImgs(im.a);if(stale())return;strk=Array.isArray(sk)?sk:[];
   if(url)mem.set(k,url);objs=im?im.a:[];pinned=!!(url||im);for(const i of [...imgC.keys()])if(imgC.size>12&&!objs.some(o=>o.i===i))imgC.delete(i);
   let w=0,h=0;if(img){if(leg){w=VW;h=img.height*VW/img.width}else{w=img.width/url.d;h=img.height/url.d}growTo(w,h)}
   const [pw,ph]=dimsOf(b,vOf(b,url,im),img&&!leg?imgExt(img,url.d):null,objs);setPageSize(pw,ph);
@@ -542,7 +542,7 @@ pageEl.addEventListener('pointerdown',e=>{
   if(st.tool==='sel'||st.tool==='shape'){drawing={mode:st.tool,id:e.pointerId,a:pos(e),pts:[pos(e)]};e.preventDefault();return}
   pushUndo();
   const [x,y]=pos(e),pr=e.pointerType==='pen'&&e.pressure?e.pressure*2:1;
-  drawing={pts:[[x,y]],id:e.pointerId};
+  drawing={pts:[[x,y]],ts:[e.timeStamp],id:e.pointerId};
   if(st.tool==='brush'){if(!brushStart(x,y)){drawing=null;schedCommit()}e.preventDefault();return}
   if(st.tool==='hl'){tx.clearRect(0,0,W,H)}
   stroke(drawing.pts,pr);e.preventDefault();
@@ -551,7 +551,7 @@ pageEl.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==drawing.id)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   if(drawing.mode==='shape'){shPreview(e);return}
-  const np=(evs.length?evs:[e]).map(pos);for(const q of np)drawing.pts.push(q);
+  const np=(evs.length?evs:[e]).map(pos);for(const q of np)drawing.pts.push(q);if(drawing.ts)for(const q of evs.length?evs:[e])drawing.ts.push(q.timeStamp||e.timeStamp);
   if(drawing.mode==='sel'){lassoDraw(drawing.pts);return}
   if(st.tool==='brush'){brushMove(np);return}
   const pr=e.pointerType==='pen'&&e.pressure?e.pressure*2:1;
@@ -565,6 +565,7 @@ function end(e){
   if(st.tool==='brush'){brushEnd();drawing=null;dirty=true;schedCommit();return}
   if(st.tool==='er'&&objs.length&&!eraseHint&&hitObj(...drawing.pts[drawing.pts.length-1])){eraseHint=true;flash('Fotoğraf ve metni silmek için Seç aracıyla üstüne dokun','#1565c0')}
   if(st.tool==='hl'){ix.save();ix.globalAlpha=.4;ix.globalCompositeOperation=btype(book(st.tab))==='t'?'screen':'multiply';ix.drawImage(tmp,0,0,W,H);ix.restore();tx.clearRect(0,0,W,H)}
+  if(st.tool==='pen')strkAdd(drawing);
   drawing=null;dirty=true;schedCommit();
 }
 let eraseHint=false;
@@ -651,7 +652,7 @@ $('delbtn').onclick=()=>{if(activeBooks().length<=1){flash('Son defter silinemez
   dlgOpen('del','Defteri sil','"'+nameOf(st.tab)+'" defteri ve içindeki bütün sayfalar kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek için şifreyi gir.',{input:true,pin:true,ok:'Sil',okCls:'danger'})};
 function wipeKeys(id){delete st.marks[id];delete st.pages[id];pdfDocs.delete(id);
   for(let p=0;p<PAGES;p++){const k=key(id,p);mem.delete(k);try{localStorage.removeItem('defter-p-'+k)}catch(e){}}
-  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('im-'+id+'-','im-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('rec-'+id+'-','rec-'+id+'-\uffff'));t.objectStore('pages').delete('tx-'+id);t.objectStore('pages').delete('pdf-'+id)}catch(e){}}}
+  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('im-'+id+'-','im-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('rec-'+id+'-','rec-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('st-'+id+'-','st-'+id+'-\uffff'));t.objectStore('pages').delete('tx-'+id);t.objectStore('pages').delete('pdf-'+id)}catch(e){}}}
 function wipeBook(id){st.books=st.books.filter(b=>b.id!==id);wipeKeys(id)}
 async function delBook(id){const i=st.books.findIndex(b=>b.id===id);if(i<0||activeBooks().length<=1)return;
   if(flt)fltHide();dirty=false;st.books.splice(i,1);wipeKeys(id);
@@ -1715,17 +1716,17 @@ let clip=null;
 function fltMap(f){const s=f.w/f.o.w;return f.objs.map(o=>({...o,x:f.x+(o.x-f.o.x)*s,y:f.y+(o.y-f.o.y)*s,w:o.w*s,h:o.h*s}))}
 function fltPos(){const f=flt;fe.style.left=f.x+'px';fe.style.top=f.y+'px';fe.style.width=f.w+'px';fe.style.height=f.h+'px'}
 function fltShow(){const f=flt,c=fe.firstChild,k=Math.min(DPR*Math.max(1,view.z),4000/Math.max(f.w,f.h));c.width=Math.max(1,Math.round(f.w*k));c.height=Math.max(1,Math.round(f.h*k));const g=c.getContext('2d');g.setTransform(k,0,0,k,-f.x*k,-f.y*k);for(const o of fltMap(f))drawObj(g,o);if(f.ink)g.drawImage(f.ink,f.x,f.y,f.w,f.h);
-  fltPos();fe.style.display='block';$('fltbar').classList.add('open');$('f-ed').style.display=!f.ink&&f.objs.length===1&&f.objs[0].t==='txt'?'':'none';selBar()}
+  fltPos();fe.style.display='block';$('fltbar').classList.add('open');$('f-txt').style.display=f.ink&&!f.objs.length?'':'none';if(f.ink||!f.alts)$('f-alt').innerHTML='';$('f-ed').style.display=!f.ink&&f.objs.length===1&&f.objs[0].t==='txt'?'':'none';selBar()}
 function fltHide(){flt=null;fe.style.display='none';$('fltbar').classList.remove('open');selBar()}
 // pushUndo() çağrıldıktan sonra kullanılır; vazgeçilirse sayfa o ana döner
 function fltStart(ink2,list,box,moved){flt={ink:ink2,objs:list,x:box[0],y:box[1],w:box[2],h:box[3],o:{x:box[0],y:box[1],w:box[2],h:box[3]},moved};fltShow()}
 function fltRestore(){ix.putImageData(base,0,0);objs=pObjs;drawObjs();pend=false;histBtns()}
 function fltCancel(){if(!flt)return;fltHide();fltRestore()}
-function fltDone(){if(!flt)return;const f=flt;fltHide();if(!f.moved){fltRestore();return}if(f.ink)ix.drawImage(f.ink,f.x,f.y,f.w,f.h);if(f.objs.length||objs!==pObjs)setObjs([...objs,...fltMap(f)]);dirty=true;schedCommit()}
+function fltDone(){if(!flt)return;const f=flt;fltHide();if(!f.moved){fltRestore();return}if(f.ink){ix.drawImage(f.ink,f.x,f.y,f.w,f.h);skKeep(f)}if(f.objs.length||objs!==pObjs)setObjs([...objs,...fltMap(f)]);dirty=true;schedCommit()}
 function fltDel(){if(!flt)return;fltHide();if(objs!==pObjs)setObjs(objs);dirty=true;schedCommit()}
-function fltCopy(){const f=flt;if(!f)return;const m=fltMap(f);if(f.ink)ix.drawImage(f.ink,f.x,f.y,f.w,f.h);if(m.length){objs=[...objs,...m];drawObjs()}
+function fltCopy(){const f=flt;if(!f)return;const m=fltMap(f),sk=skMap(f);if(f.ink){ix.drawImage(f.ink,f.x,f.y,f.w,f.h);skKeep(f)}f.sk=sk;if(m.length){objs=[...objs,...m];drawObjs()}
   clip={ink:f.ink,objs:m,x:f.x,y:f.y,w:f.w,h:f.h};f.objs=m;f.o={x:f.x,y:f.y,w:f.w,h:f.h};f.x+=24;f.y+=24;f.moved=true;fltShow();flash('Kopyalandı. Kopyayı istediğin yere taşı')}
-function fltRot(){const f=flt;if(!f)return;const cx=f.x+f.w/2,cy=f.y+f.h/2;f.objs=fltMap(f).map(o=>{const px=o.x+o.w/2-cx,py=o.y+o.h/2-cy;return {...o,x:cx-py-o.h/2,y:cy+px-o.w/2,w:o.h,h:o.w,r:((o.r||0)+1)%4}});
+function fltRot(){const f=flt;if(!f)return;f.sk=null;const cx=f.x+f.w/2,cy=f.y+f.h/2;f.objs=fltMap(f).map(o=>{const px=o.x+o.w/2-cx,py=o.y+o.h/2-cy;return {...o,x:cx-py-o.h/2,y:cy+px-o.w/2,w:o.h,h:o.w,r:((o.r||0)+1)%4}});
   if(f.ink){const c=document.createElement('canvas');c.width=f.ink.height;c.height=f.ink.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(f.ink,0,0);f.ink=c}
   [f.w,f.h]=[f.h,f.w];f.x=cx-f.w/2;f.y=cy-f.h/2;f.o={x:f.x,y:f.y,w:f.w,h:f.h};const s=Math.min(1,PW/f.w,PH/f.h);if(s<1){f.w*=s;f.h*=s;f.x=Math.max(0,Math.min(PW-f.w,cx-f.w/2));f.y=Math.max(0,Math.min(PH-f.h,cy-f.h/2))}f.moved=true;fltShow()}
 $('f-ok').onclick=()=>fltDone();$('f-no').onclick=fltCancel;$('f-del').onclick=fltDel;$('f-cp').onclick=fltCopy;$('f-ro').onclick=fltRot;$('f-ed').onclick=()=>{if(flt)txtOpen(flt.objs[0])};
@@ -1740,7 +1741,7 @@ function selBar(){const on=st.tool==='sel'&&!flt;$('selbar').classList.toggle('o
 function lassoDraw(p){tx.clearRect(0,0,W,H);tmp.style.opacity=1;tx.save();tx.strokeStyle='#1565c0';tx.fillStyle='rgba(21,101,192,.08)';tx.lineWidth=1.6/view.z;tx.setLineDash([6/view.z,4/view.z]);tx.beginPath();p.forEach((q,i)=>i?tx.lineTo(q[0],q[1]):tx.moveTo(q[0],q[1]));tx.closePath();tx.fill();tx.stroke();tx.restore()}
 function tmpClear(){tx.clearRect(0,0,W,H);tmp.style.opacity=''}
 const inPoly=(x,y,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
-async function lift(pick,ink2,cut,box){if(dirty)savePage();pushUndo();if(cut)cut();if(pick.length){objs=objs.filter(o=>!pick.includes(o));drawObjs()}fltStart(ink2,pick,box,false)}
+async function lift(pick,ink2,cut,box,sk){if(dirty)savePage();pushUndo();if(cut)cut();if(pick.length){objs=objs.filter(o=>!pick.includes(o));drawObjs()}fltStart(ink2,pick,box,false);if(flt)flt.sk=sk}
 function lassoEnd(p){tmpClear();const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);let x0=Math.max(0,Math.min(...xs)),y0=Math.max(0,Math.min(...ys)),x1=Math.min(PW,Math.max(...xs)),y1=Math.min(PH,Math.max(...ys));
   if(Math.max(x1-x0,y1-y0)<10){const o=hitObj(p[0][0],p[0][1]);if(o)lift([o],null,null,[o.x,o.y,o.w,o.h]);else flash('Taşımak istediğin yazının çevresini kalemle çiz','#1565c0');return}
   const X=Math.floor(x0*DPR),Y=Math.floor(y0*DPR),w=Math.ceil(x1*DPR)-X,h=Math.ceil(y1*DPR)-Y;let sc=null,box=null;
@@ -1752,7 +1753,7 @@ function lassoEnd(p){tmpClear();const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);let x0
   if(pick.length){let a=[1e9,1e9,-1e9,-1e9];if(box)a=[box[0],box[1],box[0]+box[2],box[1]+box[3]];for(const o of pick)a=[Math.min(a[0],o.x),Math.min(a[1],o.y),Math.max(a[2],o.x+o.w),Math.max(a[3],o.y+o.h)];
     a=[Math.floor(a[0]*DPR)/DPR,Math.floor(a[1]*DPR)/DPR,Math.ceil(a[2]*DPR)/DPR,Math.ceil(a[3]*DPR)/DPR];
     if(sc){const c=document.createElement('canvas');c.width=Math.round((a[2]-a[0])*DPR);c.height=Math.round((a[3]-a[1])*DPR);c.getContext('2d').drawImage(sc,Math.round((box[0]-a[0])*DPR),Math.round((box[1]-a[1])*DPR));sc=c}box=[a[0],a[1],a[2]-a[0],a[3]-a[1]]}
-  lift(pick,sc,sc&&(()=>{ix.save();ix.globalCompositeOperation='destination-out';path(ix);ix.restore()}),box)}
+  lift(pick,sc,sc&&(()=>{ix.save();ix.globalCompositeOperation='destination-out';path(ix);ix.restore()}),box,strkIn(p))}
 const viewMid=()=>[(VW/2-view.x)/view.z,(VH/2-view.y)/view.z];
 $('s-paste').onclick=async()=>{if(!clip||loading)return;if(dirty)savePage();await ensureImgs(clip.objs);pushUndo();const [cx,cy]=viewMid(),x=cx-clip.w/2,y=cy-clip.h/2;fltStart(clip.ink,clip.objs.map(o=>({...o,x:o.x-clip.x+x,y:o.y-clip.y+y})),[x,y,clip.w,clip.h],true)};
 function needPage(){if(loading)return false;if(!db){flash('Bu tarayıcıda depolama kapalı, eklenemiyor','#b8504a');return false}dictSet(false);endPlace();return true}
@@ -1975,6 +1976,55 @@ async function autoBackup(){if(!APP||!APP.endAuto||st.noAuto||bkBusy||rec||flt||
   if(Date.now()-(st.lastAuto||0)<20*36e5||(st.lastAuto&&st.saved<=st.lastAuto))return;const t0=Date.now();
   if(await backup(true)){st.lastAuto=t0;saveState();if(Date.now()-(st.lastBk||0)>7*864e5&&Date.now()-(st.lastAsk||0)>7*864e5&&!document.querySelector('.ovl.open')){st.lastAsk=Date.now();saveState();bkOpen()}}}
 setTimeout(()=>{autoBackup();setInterval(autoBackup,60000)},20000);
+// ===== el yazısını bilgisayar yazısına çevirme (yalnız tablet uygulamasında, Google ML Kit) =====
+// Kalem çizgileri 'st-defter-sayfa' anahtarında saklanır: {t:başlangıç ms, w:kalınlık, a:Int16Array [x*8,y*8,geçen ms/4,...]}.
+// Silinen ya da geri alınan çizgiler ayıklanmaz; kullanılmadan önce sayfada hâlâ mürekkepleri var mı diye bakılır.
+function strkAdd(d){const n=Math.min(d.pts.length,d.ts.length),a=new Int16Array(n*3),c=v=>Math.max(-32768,Math.min(32767,Math.round(v)));for(let i=0;i<n;i++){a[i*3]=c(d.pts[i][0]*8);a[i*3+1]=c(d.pts[i][1]*8);a[i*3+2]=c((d.ts[i]-d.ts[0])/4)}strk.push({t:Date.now()-Math.round(d.ts[n-1]-d.ts[0]),w:Math.max(1,st.size),a});if(strk.length>4000)strk.splice(0,strk.length-4000);strkCh=true}
+function strkIn(p){return strk.filter(s=>{let k=0;const n=s.a.length/3;for(let i=0;i<n;i++)if(inPoly(s.a[i*3]/8,s.a[i*3+1]/8,p))k++;return k>=n*.8})}
+function skMap(f){if(!f.sk)return null;const s=f.w/f.o.w;return f.sk.map(q=>{const a=new Int16Array(q.a.length);for(let i=0;i<a.length;i+=3){a[i]=Math.round((f.x+(q.a[i]/8-f.o.x)*s)*8);a[i+1]=Math.round((f.y+(q.a[i+1]/8-f.o.y)*s)*8);a[i+2]=q.a[i+2]}return {t:q.t,w:q.w*s,a}})}
+function skKeep(f){const m=f.ink&&skMap(f);if(m&&m.length){strk.push(...m);strkCh=true}}
+// seçilen mürekkebin 1 birim = 1 piksel maskesi
+function inkMask(f){const w=Math.max(1,Math.ceil(f.w)),h=Math.max(1,Math.ceil(f.h)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(f.ink,0,0,w,h);return {c,g,w,h,d:g.getImageData(0,0,w,h).data}}
+function liveStrokes(f,M){const m=skMap(f);if(!m||!m.length)return null;const {w,h,d,g}=M,on=(x,y)=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=Math.round(x)+i,Y=Math.round(y)+j;if(X>=0&&Y>=0&&X<w&&Y<h&&d[(Y*w+X)*4+3]>40)return true}return false};
+  const L=[];for(const q of m){const p=[];let k=0;for(let i=0;i<q.a.length;i+=3){const x=q.a[i]/8-f.x,y=q.a[i+1]/8-f.y;p.push([x,y,q.t+q.a[i+2]*4]);if(on(x,y))k++}if(k>=p.length*.8)L.push({w:q.w,p})}
+  if(!L.length)return null;let all=0,left=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)all++;
+  g.save();g.globalCompositeOperation='destination-out';g.lineCap=g.lineJoin='round';for(const s of L){g.lineWidth=s.w*2+4;g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.lineTo(s.p[0][0]+(s.p.length>1?s.p[s.p.length-1][0]-s.p[0][0]:.1),s.p[s.p.length-1][1]);g.stroke()}g.restore();
+  const e=g.getImageData(0,0,w,h).data;for(let i=3;i<e.length;i+=4)if(e[i]>40)left++;return left<=all*.2?L.sort((a,b)=>a.p[0][2]-b.p[0][2]).map(s=>s.p):null}
+// Çizgi kaydı yoksa (eski notlar): mürekkebi inceltip (Zhang-Suen) çizgileri resimden çıkar
+function traceInk(M){const W0=M.w+2,H0=M.h+2,b=new Uint8Array(W0*H0);for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if(M.d[(y*M.w+x)*4+3]>90)b[(y+1)*W0+x+1]=1;
+  const N=[-W0,-W0+1,1,W0+1,W0,W0-1,-1,-W0-1];let live=[];for(let i=0;i<b.length;i++)if(b[i])live.push(i);
+  for(let ch=true;ch;){ch=false;for(let s=0;s<2;s++){const del=[];for(const i of live){let n=0,a=0;for(let k=0;k<8;k++){const v=b[i+N[k]];n+=v;if(!v&&b[i+N[(k+1)%8]])a++}if(n<2||n>6||a!==1)continue;const u=b[i+N[0]],r=b[i+N[2]],d=b[i+N[4]],l=b[i+N[6]];if(s?(u*r*l||u*d*l):(u*r*d||r*d*l))continue;del.push(i)}
+      if(del.length){ch=true;for(const i of del)b[i]=0;live=live.filter(i=>b[i])}}}
+  const deg=i=>{let n=0;for(const k of N)n+=b[i+k];return n},vis=new Uint8Array(b.length),X=i=>i%W0,Y=i=>(i/W0)|0,out=[];
+  const walk=s=>{const p=[s];vis[s]=1;for(let c=s;;){const q=p[Math.max(0,p.length-6)],dx=X(c)-X(q),dy=Y(c)-Y(q),L=Math.hypot(dx,dy)||1;let best=-1,bs=-9;
+      for(let r=1;r<=3&&best<0;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const x=X(c)+i,y=Y(c)+j;if(x<1||y<1||x>=W0-1||y>=H0-1)continue;const k=y*W0+x;if(!b[k]||vis[k])continue;const sc=p.length>1?(i*dx+j*dy)/(L*Math.hypot(i,j)):0;if(r>1&&sc<.75)continue;if(sc>bs){bs=sc;best=k}} // r>1: başka çizginin üstünden atla
+      if(best<0)break;vis[best]=1;p.push(best);c=best}return p};
+  const ends=live.filter(i=>deg(i)<=1).sort((a,c)=>X(a)-X(c)),rest=live.slice().sort((a,c)=>X(a)-X(c));
+  for(const s of [...ends,...rest]){if(vis[s])continue;const lone=deg(s)===0,touch=N.some(k=>b[s+k]&&vis[s+k]),p=walk(s);if(p.length<4&&!lone&&touch)continue;out.push(p.map(i=>[X(i)-1,Y(i)-1]))}
+  out.sort((a,c)=>Math.min(...a.map(q=>q[0]))-Math.min(...c.map(q=>q[0])));let t=0;return out.map(p=>{t+=200;return p.map(q=>[q[0],q[1],t+=8])})}
+// satırlar: boş yatay aralıklarla ayrılır, küçük parçalar (nokta, kuyruk) en yakın satıra katılır
+function inkLines(M){const R=[];for(let y=0;y<M.h;y++){let on=false;for(let x=0;x<M.w&&!on;x++)on=M.d[(y*M.w+x)*4+3]>60;const l=R[R.length-1];if(!on)continue;if(l&&l[1]===y)l[1]=y+1;else R.push([y,y+1])}
+  for(;;){if(R.length<2)return R;const max=Math.max(...R.map(r=>r[1]-r[0]));let k=-1;for(let i=0;i<R.length;i++){const small=R[i][1]-R[i][0]<max*.45,g1=i?R[i][0]-R[i-1][1]:1e9,g2=i<R.length-1?R[i+1][0]-R[i][1]:1e9;if(small||Math.min(g1,g2)<max*.08){k=g1<g2?i-1:i;break}}if(k<0)return R;R.splice(k,2,[R[k][0],R[k+1][1]])}}
+function inkColor(M){const n=new Map();for(let i=0;i<M.d.length;i+=4){if(M.d[i+3]<200)continue;const k=(M.d[i]>>4<<8)|(M.d[i+1]>>4<<4)|(M.d[i+2]>>4),v=n.get(k)||[0,0,0,0];v[0]++;v[1]+=M.d[i];v[2]+=M.d[i+1];v[3]+=M.d[i+2];n.set(k,v)}let b=null;for(const v of n.values())if(!b||v[0]>b[0])b=v;return b?'#'+[1,2,3].map(i=>Math.round(b[i]/b[0]).toString(16).padStart(2,'0')).join(''):st.pen}
+// yazıyı el yazısının boyuna ve yerine oturtur; B: satırların [üst,alt] sınırları, sayfa biriminde
+function txtLike(lines,B,x,col){const c=document.createElement('canvas').getContext('2d');c.textBaseline='middle';c.font=OFONT.replace('{}',100);const m=lines.map(l=>c.measureText(l)),S=m.map((q,i)=>(B[i][1]-B[i][0])/Math.max(20,q.actualBoundingBoxAscent+q.actualBoundingBoxDescent)*100).sort((a,b)=>a-b);
+  let fs=Math.max(9,Math.min(240,S[S.length>>1]));const wide=Math.max(...m.map(q=>q.width))/100;if(wide*fs+8>PW)fs=(PW-8)/wide;fs=Math.round(fs*2)/2;const nw=Math.ceil(wide*fs)+8,h=Math.ceil(lines.length*fs*1.3),mid=(B[0][0]+B[0][1])/2+(m[0].actualBoundingBoxAscent-m[0].actualBoundingBoxDescent)/2*fs/100;
+  return {t:'txt',txt:lines.join('\n'),fs,col,lines,nw,w:nw,h,r:0,x:Math.max(0,Math.min(PW-nw,x-4)),y:Math.max(0,mid-fs*.65)}}
+const inkWait=new Map();let inkN=0;
+window.defterInk=(id,kind,data)=>{const w=inkWait.get(id);if(!w)return;if(kind==='dl'){flash('Türkçe yazı tanıma ilk kez indiriliyor (yaklaşık 20 MB), biraz bekle','#1565c0');return}inkWait.delete(id);kind==='ok'?w[0](JSON.parse(data)):w[1](new Error(data))};
+const recognize=q=>new Promise((res,rej)=>{const id=++inkN;inkWait.set(id,[res,rej]);APP.recognizeInk(id,JSON.stringify(q))});
+async function toText(){const f=flt;if(!f||!f.ink||f.objs.length||f.busy)return;if(!APP||!APP.recognizeInk){flash('Yazıya çevirme yalnızca tablet uygulamasında çalışır','#b8504a');return}
+  f.busy=true;$('f-txt').textContent='Okunuyor…';
+  try{const M=inkMask(f),B=inkLines(M),S=liveStrokes(f,M)||traceInk(M),L=B.map(()=>[]);if(!S.length)throw new Error('okunacak yazı bulunamadı');
+    for(const p of S){const y=p.reduce((s,q)=>s+q[1],0)/p.length;let k=0,bd=1e9;B.forEach((b,i)=>{const d=y<b[0]?b[0]-y:y>b[1]?y-b[1]:0;if(d<bd){bd=d;k=i}});L[k].push(p)}
+    const use=B.map((b,i)=>i).filter(i=>L[i].length),r=await recognize(use.map(i=>({w:Math.ceil(f.w),h:Math.ceil(B[i][1]-B[i][0]),s:L[i].map(p=>p.flatMap(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10,Math.round(q[2])]))})));
+    if(flt!==f)return;const ok=use.map((i,k)=>[i,(r[k]||[]).map(t=>t.trim()).filter(Boolean)]).filter(q=>q[1].length);if(!ok.length)throw new Error('yazı okunamadı, daha açık yazmayı dene');
+    const col=inkColor(M),BB=ok.map(q=>[f.y+B[q[0]][0],f.y+B[q[0]][1]]),x=f.x,alts=ok.length===1?[...new Set(ok[0][1])].slice(0,4):[];
+    const put=lines=>{const o=txtLike(lines,BB,x,col);f.ink=null;f.sk=null;f.objs=[o];f.x=o.x;f.y=o.y;f.w=o.w;f.h=o.h;f.o={x:o.x,y:o.y,w:o.w,h:o.h};f.moved=true;fltShow();for(const b of $('f-alt').children)b.classList.toggle('pri',b.textContent===lines[0])};
+    await document.fonts.load(OFONT.replace('{}',20)).catch(()=>{});if(flt!==f)return;f.alts=alts;$('f-alt').innerHTML=alts.length>1?alts.map(a=>`<button>${esc(a)}</button>`).join(''):'';$('f-alt').onclick=e=>{const b=e.target.closest('button');if(b&&flt===f)put([b.textContent])};
+    put(ok.map(q=>q[1][0]))}
+  catch(e){if(flt===f)flash('Çevrilemedi: '+(e.message||e),'#b8504a')}finally{f.busy=false;$('f-txt').textContent='Yazıya çevir'}}
+$('f-txt').onclick=toText;
 var dictReady=true;
 }
 </script>

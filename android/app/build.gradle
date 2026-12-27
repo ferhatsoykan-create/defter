@@ -9,6 +9,8 @@ android {
         minSdk 24
         targetSdk 35
         versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        // El yazısı tanıma kütüphanesi işlemci başına yer kaplar; tablet ve telefonlar ARM.
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
         versionName System.getenv('VERSION_NAME') ?: '1.0'
     }
 
@@ -54,4 +56,5 @@ preBuild.dependsOn copyWeb, copyLib
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.mlkit:digital-ink-recognition:19.0.0'
 }

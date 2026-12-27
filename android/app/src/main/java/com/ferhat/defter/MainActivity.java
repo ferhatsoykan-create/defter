@@ -39,6 +39,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import org.json.JSONObject;
+
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -55,6 +57,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private FrameLayout root;
+    private final InkReader inkReader = new InkReader();
     private volatile boolean fullscreen;
     private volatile float topDp;
     private ValueCallback<Uri[]> fileCallback;
@@ -422,6 +425,12 @@ public class MainActivity extends Activity {
                 for (int i = 0; c != null && c.moveToNext(); i++)
                     if (i >= KEEP_AUTO) getContentResolver().delete(ContentUris.withAppendedId(base, c.getLong(0)), null, null);
             } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void recognizeInk(final int id, final String json) {
+            runOnUiThread(() -> inkReader.read(json, (kind, data) -> web.evaluateJavascript(
+                "window.defterInk(" + id + "," + JSONObject.quote(kind) + "," + JSONObject.quote(data) + ")", null)));
         }
 
         @JavascriptInterface

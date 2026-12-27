@@ -1,0 +1,23 @@
+name: Derleme denemesi
+on:
+  push:
+    branches: [dene-yazi]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - working-directory: android
+        env:
+          VERSION_CODE: 9
+          VERSION_NAME: "1.9"
+        run: gradle --no-daemon assembleRelease && ls -l app/build/outputs/apk/release/ && unzip -l app/build/outputs/apk/release/app-release.apk | grep -i 'lib/\|\.so'
