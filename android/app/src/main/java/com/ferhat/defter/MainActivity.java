@@ -2,8 +2,10 @@ package com.ferhat.defter;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,8 +26,11 @@ import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
@@ -34,6 +39,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private File cameraFile;
 
     // Sayfadaki blob indirmelerini (PDF dışa aktarma) uygulamaya yönlendirir.
     private static final String BRIDGE_JS =
@@ -105,8 +111,17 @@ public class MainActivity extends Activity {
                 String t = (types != null && types.length > 0 && types[0] != null && !types[0].isEmpty()) ? types[0] : "*/*";
                 if (t.startsWith(".")) t = t.equalsIgnoreCase(".pdf") ? "application/pdf" : "*/*";
                 i.setType(t);
+                Intent chooser = Intent.createChooser(i, "Dosya seç");
+                cameraFile = null;
+                if (t.startsWith("image/") && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+                    try {
+                        chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{ cameraIntent() });
+                    } catch (Exception e) {
+                        cameraFile = null; // kamera seçeneği olmadan devam
+                    }
+                }
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Dosya seç"), PICK_FILE);
+                    startActivityForResult(chooser, PICK_FILE);
                 } catch (ActivityNotFoundException e) {
                     fileCallback = null;
                     return false;
@@ -123,11 +138,38 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == PICK_FILE && fileCallback != null) {
             Uri[] r = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            // Kamera fotoğrafı data içinde değil, verdiğimiz dosyada gelir.
+            if (r == null && resultCode == RESULT_OK && cameraFile != null && cameraFile.length() > 0)
+                r = new Uri[]{ shareUri(cameraFile) };
+            cameraFile = null;
             fileCallback.onReceiveValue(r);
             fileCallback = null;
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private Uri shareUri(File f) {
+        return FileProvider.getUriForFile(this, "com.ferhat.defter.files", f);
+    }
+
+    /** Önbellekteki klasörü boşaltıp döndürür; eski kopyalar yer kaplamasın. */
+    private File cleanDir(String name) {
+        File dir = new File(getCacheDir(), name);
+        dir.mkdirs();
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        return dir;
+    }
+
+    private Intent cameraIntent() {
+        cameraFile = new File(cleanDir("foto"), "foto-" + System.currentTimeMillis() + ".jpg");
+        Uri u = shareUri(cameraFile);
+        Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        cam.putExtra(MediaStore.EXTRA_OUTPUT, u);
+        cam.setClipData(ClipData.newRawUri("", u));
+        cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return cam;
     }
 
     @Override
@@ -156,6 +198,86 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        private File outFile;
+        private String outMime;
+        private OutputStream out;
+
+        // Büyük dosyalar (yedek) parça parça gelir; tek seferde belleğe sığmayabilir.
+        @JavascriptInterface
+        public synchronized boolean beginFile(String name, String mime) {
+            try {
+                if (out != null) out.close();
+                outFile = new File(cleanDir("yedek"), name.replaceAll("[\\\\/:*?\"<>|]", "_"));
+                outMime = (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime;
+                out = new BufferedOutputStream(new FileOutputStream(outFile));
+                return true;
+            } catch (Exception e) {
+                out = null;
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized boolean appendFile(String b64) {
+            if (out == null) return false;
+            try {
+                out.write(Base64.decode(b64, Base64.DEFAULT));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized boolean endFile() {
+            if (out == null) return false;
+            try {
+                out.close();
+            } catch (Exception e) {
+                return false;
+            } finally {
+                out = null;
+            }
+            boolean ok = false;
+            if (Build.VERSION.SDK_INT >= 29) {
+                Uri u = null;
+                try {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, outFile.getName());
+                    cv.put(MediaStore.Downloads.MIME_TYPE, outMime);
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (u != null) {
+                        try (InputStream in = new FileInputStream(outFile);
+                             OutputStream os = getContentResolver().openOutputStream(u)) {
+                            byte[] buf = new byte[65536];
+                            for (int n; (n = in.read(buf)) > 0; ) os.write(buf, 0, n);
+                        }
+                        ok = true;
+                    }
+                } catch (Exception e) {
+                    // Yarım kalan dosya sağlam yedek sanılmasın.
+                    if (u != null) try { getContentResolver().delete(u, null, null); } catch (Exception ignored) {}
+                }
+            }
+            final boolean saved = ok;
+            final File f = outFile;
+            final String mime = outMime;
+            runOnUiThread(() -> {
+                if (saved) Toast.makeText(MainActivity.this, f.getName() + " İndirilenler klasörüne kaydedildi", Toast.LENGTH_LONG).show();
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType(mime);
+                    send.putExtra(Intent.EXTRA_STREAM, shareUri(f));
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, f.getName()));
+                } catch (Exception e) {
+                    if (!saved) Toast.makeText(MainActivity.this, "Dosya kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
+            return saved || Build.VERSION.SDK_INT < 29;
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String mime, final String b64) {
             runOnUiThread(() -> {
