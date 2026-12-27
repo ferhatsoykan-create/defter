@@ -44,7 +44,12 @@ tasks.register('copyWeb', Copy) {
     filter { line -> line.replaceAll('<span id="ver">[^<]*</span>', '<span id="ver">V' + ver + '</span>') }
     into(layout.projectDirectory.dir('src/main/assets'))
 }
-preBuild.dependsOn copyWeb
+// PDF kütüphaneleri ve yazı tipi: internetsiz çalışma için uygulamanın içinde.
+tasks.register('copyLib', Copy) {
+    from(rootProject.file('../lib'))
+    into(layout.projectDirectory.dir('src/main/assets/lib'))
+}
+preBuild.dependsOn copyWeb, copyLib
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'

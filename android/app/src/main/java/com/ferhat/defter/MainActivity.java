@@ -1,11 +1,15 @@
 package com.ferhat.defter;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,7 +17,9 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -36,10 +42,14 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String START_URL = "https://appassets.androidplatform.net/assets/index.html";
     private static final int PICK_FILE = 1;
+    private static final int ASK_MIC = 2;
+    private static final int ASK_NOTIFY = 3;
+    private static final int KEEP_AUTO = 3;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private File cameraFile;
+    private PermissionRequest micRequest;
 
     // Sayfadaki blob indirmelerini (PDF dışa aktarma) uygulamaya yönlendirir.
     private static final String BRIDGE_JS =
@@ -101,6 +111,26 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            // Ses kaydı: yalnızca uygulamanın kendi sayfasına, yalnızca mikrofon.
+            @Override
+            public void onPermissionRequest(final PermissionRequest req) {
+                boolean mic = false;
+                for (String r : req.getResources()) mic |= PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r);
+                if (!mic || !"appassets.androidplatform.net".equals(req.getOrigin().getHost())) { req.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    req.grant(new String[]{ PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+                } else {
+                    if (micRequest != null) micRequest.deny();
+                    micRequest = req;
+                    requestPermissions(new String[]{ Manifest.permission.RECORD_AUDIO }, ASK_MIC);
+                }
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest req) {
+                if (micRequest == req) micRequest = null;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -132,6 +162,16 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START_URL);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == ASK_MIC && micRequest != null) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED)
+                micRequest.grant(new String[]{ PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+            else micRequest.deny();
+            micRequest = null;
+        }
     }
 
     @Override
@@ -228,16 +268,20 @@ public class MainActivity extends Activity {
             }
         }
 
-        @JavascriptInterface
-        public synchronized boolean endFile() {
+        private boolean closeOut() {
             if (out == null) return false;
             try {
                 out.close();
+                return true;
             } catch (Exception e) {
                 return false;
             } finally {
                 out = null;
             }
+        }
+
+        /** Hazır dosyayı İndirilenler altına kopyalar (Android 10+). */
+        private boolean toDownloads(String folder) {
             boolean ok = false;
             if (Build.VERSION.SDK_INT >= 29) {
                 Uri u = null;
@@ -245,7 +289,7 @@ public class MainActivity extends Activity {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.Downloads.DISPLAY_NAME, outFile.getName());
                     cv.put(MediaStore.Downloads.MIME_TYPE, outMime);
-                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, folder);
                     u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                     if (u != null) {
                         try (InputStream in = new FileInputStream(outFile);
@@ -260,7 +304,79 @@ public class MainActivity extends Activity {
                     if (u != null) try { getContentResolver().delete(u, null, null); } catch (Exception ignored) {}
                 }
             }
-            final boolean saved = ok;
+            return ok;
+        }
+
+        // Otomatik yedek: sessizce İndirilenler/Defter klasörüne, en yeni KEEP_AUTO dosya kalır.
+        @JavascriptInterface
+        public synchronized boolean endAuto() {
+            if (!closeOut()) return false;
+            boolean ok = false;
+            if (Build.VERSION.SDK_INT >= 29) {
+                ok = toDownloads(Environment.DIRECTORY_DOWNLOADS + "/Defter");
+                if (ok) pruneAuto();
+            } else {
+                File dir = getExternalFilesDir("yedek");
+                if (dir != null) {
+                    File to = new File(dir, outFile.getName());
+                    try (InputStream in = new FileInputStream(outFile); OutputStream os = new FileOutputStream(to)) {
+                        byte[] buf = new byte[65536];
+                        for (int n; (n = in.read(buf)) > 0; ) os.write(buf, 0, n);
+                        ok = true;
+                    } catch (Exception e) {
+                        to.delete();
+                    }
+                    File[] all = ok ? dir.listFiles() : null;
+                    if (all != null) {
+                        java.util.Arrays.sort(all, (a, b) -> b.getName().compareTo(a.getName()));
+                        for (int i = KEEP_AUTO; i < all.length; i++) all[i].delete();
+                    }
+                }
+            }
+            outFile.delete();
+            return ok;
+        }
+
+        private void pruneAuto() {
+            if (Build.VERSION.SDK_INT < 29) return;
+            Uri base = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+            // Android burada yalnızca bu uygulamanın kendi dosyalarını gösterir ve sildirir.
+            try (Cursor c = getContentResolver().query(base, new String[]{ MediaStore.Downloads._ID },
+                    MediaStore.Downloads.DISPLAY_NAME + " LIKE ?", new String[]{ "defter-otomatik-%.defter" },
+                    MediaStore.Downloads.DISPLAY_NAME + " DESC")) {
+                for (int i = 0; c != null && c.moveToNext(); i++)
+                    if (i >= KEEP_AUTO) getContentResolver().delete(ContentUris.withAppendedId(base, c.getLong(0)), null, null);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void keepScreen(final boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public void setReminders(String json) {
+            Reminders.save(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public boolean canNotify() {
+            return getSystemService(NotificationManager.class).areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void askNotify() {
+            if (Build.VERSION.SDK_INT >= 33 && !canNotify())
+                runOnUiThread(() -> requestPermissions(new String[]{ Manifest.permission.POST_NOTIFICATIONS }, ASK_NOTIFY));
+        }
+
+        @JavascriptInterface
+        public synchronized boolean endFile() {
+            if (!closeOut()) return false;
+            final boolean saved = toDownloads(Environment.DIRECTORY_DOWNLOADS);
             final File f = outFile;
             final String mime = outMime;
             runOnUiThread(() -> {

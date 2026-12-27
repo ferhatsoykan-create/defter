@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Defter</title>
 <meta name="claude:search" content="Defter, tarayıcıda çalışan bir dijital not defteri. Üstte 20 sekme var: 15 kareli ve 5 çizgili defter, her birine ders adı verilebilir. Her defter 300 sayfa; sayfaya renkli kalem, fosforlu kalem ve silgiyle çizip yazılır, kenarda basit hesap makinesi bulunur. Çalışmalar her saniye otomatik kaydedilir.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#2f5d8a,#0f1d2b);--bar:light-dark(#24496d,#0a1520);--ink:light-dark(#1d2633,#e6edf5);--paper:#fffdf6;--grid:#b9d3ea;--line:#9cc0e0;--margin:#e78a8a;--acc:#ffb81c;--tab:light-dark(#dfe9f3,#1c2e40);--tabink:light-dark(#24496d,#cfe0f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -189,10 +187,25 @@ button{font:inherit;cursor:pointer}
 #head{overflow-x:auto;scrollbar-width:none}#status{padding-left:8px}
 #size{height:clamp(70px,calc(100vh - 730px),210px)}
 #title{flex:none;max-width:40vw}#kind{flex:none}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(lib/nunito-latin-ext.woff2) format('woff2');unicode-range:U+100-130,U+132-151,U+154-2BA,U+2BD-2C5,U+2C7-2CC,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(lib/nunito-latin.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215}
+#schbtn,#planbtn,#recbtn{border-color:#ffd98a;color:#ffd98a}#recbtn.on{background:#e10600;border-color:#e10600;color:#fff}
+.ovl input:not([type=checkbox]):not([type=range]):not([type=color]),.ovl select{font:inherit;font-size:15px;background:#0f1620;color:#fff;color-scheme:dark;border:1px solid #3a4a64;border-radius:8px;padding:7px 8px;width:100%;min-height:40px}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:10px 0 2px;min-height:30px}.ck input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+#schdlg .ad,#plandlg .ad{width:min(720px,100%)}#schdlg{align-items:flex-start}
+#schlist{margin-top:10px}.shi{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:#26324a;color:#fff;padding:8px 12px;margin-bottom:6px;font-size:14px}.shi b{color:var(--acc)}.shi small{display:block;opacity:.75;font-size:12px}.shi mark{background:var(--acc);color:#1d2633;border-radius:3px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.fgrid label{font-size:12px;font-weight:700;color:#cfe0f0;display:flex;flex-direction:column;gap:3px}
+#pltabs{display:flex;gap:6px;margin:4px 0 8px}#pltabs button.on{background:var(--acc);color:#1d2633}
+#wk{display:grid;grid-template-columns:repeat(7,minmax(84px,1fr));gap:5px;overflow-x:auto}.wd{background:#26324a;border-radius:10px;padding:6px;min-height:90px}.wd.now{outline:2px solid var(--acc)}.wd h4{margin:0 0 5px;font-size:12px;text-align:center}
+.li{display:flex;align-items:flex-start;gap:2px;background:#33415a;border-radius:7px;margin-bottom:4px;font-size:12px;font-weight:700}.li button{border:0;background:none;color:inherit;font-weight:inherit;padding:5px;text-align:left}.li button:first-child{flex:1;overflow-wrap:anywhere}.li small{display:block;color:#ffd98a}
+.del{color:#ffaaa5!important;min-width:30px;min-height:30px}
+.td{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;background:#26324a;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:14px}.td input{width:22px!important;height:22px;min-height:0!important;accent-color:var(--acc)}.td small{display:block;opacity:.8;font-size:12px}.td.ok{opacity:.5}.td.late small{color:#ffaaa5;opacity:1}.td button{border:0;background:none;font-size:18px}
+.rc{background:#26324a;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;font-weight:700}.rc div{display:flex;justify-content:space-between;align-items:center;gap:8px}.rc button{border:0;border-radius:8px;background:none;font-weight:700}.rc audio{width:100%;height:40px;margin-top:4px}
+#recpill{top:66px;background:#b3001b}#recpill.open~#fltbar,#recpill.open~#x{top:122px}
 </style>
 </head>
 <body>
-<header id="top"><div id="brand">Defter <span id="ver">V1.5</span></div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
+<header id="top"><div id="brand">Defter <span id="ver">V1.6</span></div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
 <div id="main">
   <aside id="tools" aria-label="Araçlar">
     <button class="tb" id="t-undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Geri al</button>
@@ -223,7 +236,7 @@ button{font:inherit;cursor:pointer}
     <div id="clock" aria-label="Saat"><span id="ckhm">--:--</span><small id="cks">--</small></div>
   </aside>
   <main id="stage">
-    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="bkbtn" class="hb">Yedekle</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
+    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="schbtn" class="hb">Ara</button><button id="planbtn" class="hb">Program</button><button id="recbtn" class="hb">Ses kaydı</button><button id="bkbtn" class="hb">Yedekle</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
     <div id="wrap"><div id="page"><canvas id="bgc"></canvas><canvas id="obj"></canvas><canvas id="ink"></canvas><canvas id="tmp"></canvas></div></div>
     <div id="nav">
       <button class="nb" id="n-first">⏮ En baş</button>
@@ -303,6 +316,12 @@ button{font:inherit;cursor:pointer}
 </div>
 <div id="archdlg"><div class="ad"><div class="bph"><b>Defter arşivi</b><button id="archclose" aria-label="Kapat">×</button></div><div id="architems"></div></div></div>
 <div id="dpop" role="status" aria-live="polite"></div>
+<div id="recpill" class="pill"><span id="rect">● 00:00</span><button id="recstop">Durdur ve kaydet</button></div>
+<div id="recdlg" class="ovl"><div class="ad"><div class="bph"><b>Ses kaydı</b><button data-x aria-label="Kapat">×</button></div><p id="recinfo"></p><button class="cbtn pri" id="recgo" style="width:100%;margin-bottom:10px">● Kayda başla</button><div id="reclist"></div></div></div>
+<div id="schdlg" class="ovl"><div class="ad"><div class="bph"><b>Defterlerde ara</b><button data-x aria-label="Kapat">×</button></div><input type="search" id="schq" placeholder="Aranacak kelime" autocomplete="off"><p id="schinfo"></p><div id="schlist"></div></div></div>
+<div id="plandlg" class="ovl"><div class="ad"><div class="bph"><b>Ders programı ve hatırlatma</b><button data-x aria-label="Kapat">×</button></div><div id="pltabs"><button class="cbtn" data-t="todo">Ödev ve sınav</button><button class="cbtn" data-t="week">Ders programı</button></div>
+  <div id="pl-todo"><div class="fgrid"><label>Tür<select id="td-k"><option>Ödev</option><option>Sınav</option><option>Diğer</option></select></label><label style="grid-column:span 2">Ne?<input id="td-n" maxlength="120" placeholder="Örn. Matematik 2. yazılı" autocomplete="off"></label><label>Tarih<input type="date" id="td-d"></label><label>Saat<input type="time" id="td-t" value="09:00"></label><label>Hatırlat<select id="td-l"><option value="0">Vaktinde</option><option value="60">1 saat önce</option><option value="1440" selected>1 gün önce</option><option value="2880">2 gün önce</option><option value="10080">1 hafta önce</option></select></label></div><button class="cbtn pri" id="td-add" style="width:100%;margin-bottom:10px">Ekle</button><div id="tdlist"></div></div>
+  <div id="pl-week" hidden><div class="fgrid"><label>Gün<select id="wk-d"><option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option><option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option></select></label><label>Saat<input type="time" id="wk-t" value="08:30"></label><label style="grid-column:span 2">Ders<input id="wk-n" maxlength="60" list="wk-names" placeholder="Örn. Matematik" autocomplete="off"><datalist id="wk-names"></datalist></label></div><button class="cbtn pri" id="wk-add" style="width:100%;margin-bottom:10px">Derse ekle</button><div id="wk"></div><label class="ck"><input type="checkbox" id="wk-r"> Her dersten 10 dakika önce bildir</label><p>Dersin adına dokununca aynı adlı defter açılır.</p></div><p id="plnote"></p></div></div>
 <div id="fltbar" class="pill"><button id="f-ok" class="pri">Bitti</button><button id="f-ed">Düzenle</button><button id="f-cp">Kopyala</button><button id="f-ro">Döndür</button><button id="f-del" class="danger">Sil</button><button id="f-no">Vazgeç</button></div>
 <div id="selbar" class="pill"><span>Kalemle çevrele ya da fotoğrafa, metne dokun</span><button id="s-paste">Yapıştır</button></div>
 <button id="zoomchip" title="Normal boyuta dön"></button><div id="shplab"></div>
@@ -447,7 +466,7 @@ function saveState(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}s
 async function loadPage(){
   if(window.dictReady)dictClose();
   const t=st.tab,p=cur(),k=key(t,p),b=book(t),tok=loading={};const stale=()=>loading!==tok;
-  if(flt)fltHide();ix.clearRect(0,0,W,H);objs=[];pinned=false;useHist(k);renderNav();markSync();
+  if(flt)fltHide();ix.clearRect(0,0,W,H);objs=[];pinned=false;useHist(k);renderNav();markSync();recBadge();
   let url=mem.has(k)?mem.get(k):await idbGet(k);
   if(!url&&!db){try{url=JSON.parse(localStorage.getItem('defter-p-'+k)||'null')}catch(e){}}
   const im=await getObjs(k),leg=typeof url==='string',img=url?await loadImg(leg?url:url.u).catch(()=>null):null;
@@ -614,14 +633,18 @@ $('delbtn').onclick=()=>{if(activeBooks().length<=1){flash('Son defter silinemez
   dlgOpen('del','Defteri sil','"'+nameOf(st.tab)+'" defteri ve içindeki bütün sayfalar kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek için şifreyi gir.',{input:true,pin:true,ok:'Sil',okCls:'danger'})};
 function wipeKeys(id){delete st.marks[id];delete st.pages[id];pdfDocs.delete(id);
   for(let p=0;p<PAGES;p++){const k=key(id,p);mem.delete(k);try{localStorage.removeItem('defter-p-'+k)}catch(e){}}
-  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('im-'+id+'-','im-'+id+'-\uffff'));t.objectStore('pages').delete('pdf-'+id)}catch(e){}}}
+  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('im-'+id+'-','im-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('rec-'+id+'-','rec-'+id+'-\uffff'));t.objectStore('pages').delete('tx-'+id);t.objectStore('pages').delete('pdf-'+id)}catch(e){}}}
 function wipeBook(id){st.books=st.books.filter(b=>b.id!==id);wipeKeys(id)}
 async function delBook(id){const i=st.books.findIndex(b=>b.id===id);if(i<0||activeBooks().length<=1)return;
   if(flt)fltHide();dirty=false;st.books.splice(i,1);wipeKeys(id);
   const act=activeBooks();st.tab=(act[Math.min(i,act.length-1)]||act[0]).id;stateDirty=true;saveState();renderTabs();artSync();loadPage();updArch();flash('Defter silindi')}
 // PDF
 let pdfBlob=null,pdfName='';
-function loadJsPdf(){if(window.jspdf)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('jsPDF yüklenemedi'));document.head.appendChild(sc)})}
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>res(src);sc.onerror=()=>{sc.remove();rej(new Error('yüklenemedi'))};document.head.appendChild(sc)})}
+// önce uygulamanın içindeki kopya (internetsiz çalışır), yoksa internetteki
+const loadLib=(f,cdn,ad)=>loadScript('lib/'+f).catch(()=>loadScript(CDN+cdn)).catch(()=>{throw new Error(ad+' yüklenemedi')});
+async function loadJsPdf(){if(!window.jspdf)await loadLib('jspdf.umd.min.js','jspdf/2.5.1/jspdf.umd.min.js','jsPDF')}
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function pageData(id,p){const k=key(id,p);let u=mem.has(k)?mem.get(k):await idbGet(k);if(!u&&!db){try{u=JSON.parse(localStorage.getItem('defter-p-'+k)||'null')}catch(e){}}return u}
 $('pdfbtn').onclick=async()=>{
@@ -643,7 +666,7 @@ $('pdfbtn').onclick=async()=>{
   }catch(e){$('busy').classList.remove('open');flash('PDF oluşturulamadı: '+(e.message||e),'#b8504a')}
 };
 // PDF import
-function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve();return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};sc.onerror=()=>rej(new Error('PDF okuyucu yüklenemedi'));document.head.appendChild(sc)})}
+async function loadPdfJs(){if(window.pdfjsLib)return;const u=await loadLib('pdf.min.js','pdf.js/3.11.174/pdf.min.js','PDF okuyucu');window.pdfjsLib.GlobalWorkerOptions.workerSrc=u.replace('pdf.min.js','pdf.worker.min.js')}
 $('impbtn').onclick=()=>{$('impf').value='';$('impf').click()};
 $('impf').addEventListener('change',async()=>{const f=$('impf').files[0];if(!f)return;
   $('busy').classList.add('open');$('busyt').textContent='PDF açılıyor…';
@@ -1664,7 +1687,7 @@ function drawObj(c,o,cache=imgC){c.save();c.translate(o.x+o.w/2,o.y+o.h/2);c.rot
   else{const s=w/o.nw;c.scale(s,s);c.translate(-o.nw/2,-h/s/2);c.fillStyle=o.col;c.font=OFONT.replace('{}',o.fs);c.textBaseline='middle';c.textAlign='left';o.lines.forEach((l,k)=>c.fillText(l,4,(k+.5)*o.fs*1.3))}
   c.restore()}
 function drawObjs(){const L=objs,go=()=>{ox.clearRect(0,0,W,H);for(const o of L)drawObj(ox,o)};if(L.every(o=>o.t!=='img'||imgC.has(o.i))){go();return Promise.resolve()}return ensureImgs(L).then(()=>{if(L===objs)go()})}
-function setObjs(L){objs=L;if(L.length)pinned=true;drawObjs();const k='im-'+key(st.tab,cur());idbPut(k,L.length?{v:[PW,PH],a:L}:null).then(ok=>{if(!ok)flash('Kaydedilemedi: depolama alanı yetersiz','#b8504a')})}
+function setObjs(L){objs=L;if(L.length)pinned=true;drawObjs();const k='im-'+key(st.tab,cur());txtIdx.delete(k);idbPut(k,L.length?{v:[PW,PH],a:L}:null).then(ok=>{if(!ok)flash('Kaydedilemedi: depolama alanı yetersiz','#b8504a')})}
 const getObjs=async k=>{const v=db?await idbGet('im-'+k):null;return v&&Array.isArray(v.a)?v:null};
 function hitObj(x,y){for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(x>=o.x-4&&x<=o.x+o.w+4&&y>=o.y-4&&y<=o.y+o.h+4)return o}return null}
 // ===== taşınan parça: seçim, fotoğraf ya da metin =====
@@ -1777,7 +1800,7 @@ if(!st.marks||typeof st.marks!=='object')st.marks={};
 const marks=(id=st.tab)=>st.marks[id]||[];
 function markSync(){const on=marks().includes(cur());$('n-mark').classList.toggle('on',on);$('n-mark').textContent=on?'★ Yer imi':'☆ Yer imi'}
 $('n-mark').onclick=()=>{const p=cur(),m=marks();st.marks[st.tab]=m.includes(p)?m.filter(x=>x!==p):[...m,p].sort((a,b)=>a-b);stateDirty=true;markSync();flash(marks().includes(p)?'Yer imi kondu':'Yer imi kaldırıldı')};
-async function usedPages(id){const s=new Set();if(db){for(const pre of ['','im-']){const ks=await new Promise((res,rej)=>{const q=db.transaction('pages').objectStore('pages').getAllKeys(IDBKeyRange.bound(pre+id+'-',pre+id+'-\uffff'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});for(const k of ks)s.add(+k.slice((pre+id+'-').length))}}
+async function usedPages(id,snd){const s=new Set();if(db){for(const pre of snd?['','im-','rec-']:['','im-']){const ks=await new Promise((res,rej)=>{const q=db.transaction('pages').objectStore('pages').getAllKeys(IDBKeyRange.bound(pre+id+'-',pre+id+'-\uffff'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});for(const k of ks)s.add(parseInt(k.slice((pre+id+'-').length),10))}}
   else for(let p=0;p<PAGES;p++)if(localStorage.getItem('defter-p-'+key(id,p)))s.add(p);return s}
 // bir sayfanın tamamını verilen genişlikte çizer (küçük resim)
 let thBg=null;
@@ -1788,7 +1811,7 @@ async function thumb(cv,id,p){const b=book(id),k=key(id,p),u=await pageData(id,p
   for(const o of list)drawObj(c,o,cache);if(img)c.drawImage(img,0,0,leg?VW:img.width/u.d,leg?img.height*VW/img.width:img.height/u.d)}
 let pgF='used',pgOb=null,pgQ=Promise.resolve(),pgRun=0;
 async function pgRender(){const id=st.tab,run=++pgRun,m=new Set(marks(id));for(const b of $('pgtabs').children)b.classList.toggle('on',b.dataset.f===pgF);
-  const used=await usedPages(id);if(run!==pgRun)return;let L=[...Array(maxP(id)).keys()];if(pgF==='mark')L=L.filter(p=>m.has(p));else if(pgF==='used')L=L.filter(p=>used.has(p)||m.has(p));
+  const used=await usedPages(id,true);if(run!==pgRun)return;let L=[...Array(maxP(id)).keys()];if(pgF==='mark')L=L.filter(p=>m.has(p));else if(pgF==='used')L=L.filter(p=>used.has(p)||m.has(p));
   $('pgh').textContent='Sayfalar · '+nameOf(id);if(pgOb)pgOb.disconnect();
   $('pglist').innerHTML=L.length?L.map(p=>`<button class="pgi${p===cur()?' on':''}" data-p="${p}"><canvas width="300" height="${Math.round(300*VH/VW)}"></canvas>${p+1}${m.has(p)?'<b>★</b>':''}</button>`).join(''):'<p>'+(pgF==='mark'?'Bu defterde yer imi yok. Alttaki “Yer imi” düğmesiyle bulunduğun sayfayı işaretleyebilirsin.':'Bu defterde henüz dolu sayfa yok.')+'</p>';
   const vis=new Set();pgOb=new IntersectionObserver(es=>{for(const e of es){const b=e.target;if(!e.isIntersecting){vis.delete(b);continue}vis.add(b);if(b.dataset.q)continue;b.dataset.q=1;
@@ -1801,49 +1824,138 @@ $('pgtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('pglist').addEventListener('click',e=>{const b=e.target.closest('.pgi');if(b){const p=+b.dataset.p;pgClose();goPage(p)}});
 // ===== yedekle / geri yükle =====
 // Dosya satır satır JSON: başlık, her kayıt bir satır, en sonda {"end":kayıt sayısı}. Son satır yoksa dosya eksiktir.
-const KRE=/^(bg-|pdf-|im-)?(\d+)(-\d+)?$/;
-const busy=t=>{$('busy').classList.toggle('open',!!t);if(t)$('busyt').textContent=t};
+const KRE=/^(bg-|pdf-|im-|rec-)?(\d+)((?:-\d+){0,2})$/;
+const busyShow=t=>{$('busy').classList.toggle('open',!!t);if(t)$('busyt').textContent=t};
 const allKeys=()=>new Promise((res,rej)=>{const q=db.transaction('pages').objectStore('pages').getAllKeys();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const b64Of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).slice(String(r.result).indexOf(',')+1));r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
 function bkOpen(){const d=st.lastBk;$('bkinfo').textContent='Bütün defterler, fotoğraflar ve PDF’ler tek dosyaya kaydedilir. Dosyayı Drive gibi cihaz dışında bir yerde sakla. '+(d?'Son yedek: '+new Date(d).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'})+'.':'Henüz hiç yedek alınmadı.');
-  $('bkbtns').innerHTML='<button class="cbtn pri" data-a="save">Yedek al</button><button class="cbtn" data-a="load">Yedekten geri yükle</button>';$('bkdlg').classList.add('open')}
+  $('bkbtns').innerHTML='<button class="cbtn pri" data-a="save">Yedek al</button><button class="cbtn" data-a="load">Yedekten geri yükle</button>'+(APP&&APP.endAuto?'<label class="ck"><input type="checkbox" data-a="auto"'+(st.noAuto?'':' checked')+'> Her gün otomatik yedek al</label><p>Uygulamayı kullandığın günlerde İndirilenler/Defter klasörüne kaydeder, son 3 yedeği tutar. Bu yedek tablette durur: tablet kaybolur ya da bozulursa diye ara sıra “Yedek al” ile Drive’a da gönder.'+(st.lastAuto?' Son otomatik yedek: '+new Date(st.lastAuto).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'})+'.':'')+'</p>':'');$('bkdlg').classList.add('open')}
 $('bkbtn').onclick=bkOpen;$('bkclose').onclick=()=>$('bkdlg').classList.remove('open');
-async function saveBlob(blob,name){const A=window.DefterApp;
-  if(A&&A.beginFile){if(!A.beginFile(name,blob.type))throw new Error('dosya açılamadı');const N=1572864;for(let i=0;i<blob.size;i+=N){if(!A.appendFile(await b64Of(blob.slice(i,i+N))))throw new Error('cihazda yer yok');busy('Dosya yazılıyor… %'+Math.round(Math.min(1,(i+N)/blob.size)*100))}if(!A.endFile())throw new Error('dosya kaydedilemedi');return}
+async function saveBlob(blob,name,auto){const busy=auto?()=>{}:busyShow;const A=window.DefterApp;
+  if(A&&A.beginFile){if(!A.beginFile(name,blob.type))throw new Error('dosya açılamadı');const N=1572864;for(let i=0;i<blob.size;i+=N){if(!A.appendFile(await b64Of(blob.slice(i,i+N))))throw new Error('cihazda yer yok');busy('Dosya yazılıyor… %'+Math.round(Math.min(1,(i+N)/blob.size)*100))}if(!(auto?A.endAuto():A.endFile()))throw new Error('dosya kaydedilemedi');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
-async function backup(){busy('Yedek hazırlanıyor…');try{if(!db)throw new Error('tarayıcı depolaması kullanılamıyor');await savePage();saveState();
-    const ids=new Set(st.books.map(b=>b.id)),ks=(await allKeys()).filter(k=>{const m=KRE.exec(k);return m&&ids.has(+m[2])}),parts=[new Blob([JSON.stringify({app:'defter',v:1,at:Date.now(),books:st.books,pages:st.pages,marks:st.marks,tab:st.tab})+'\n'])];let n=0;
-    for(const k of ks){const v=await idbGet(k);if(v==null)throw new Error('bir sayfa okunamadı ('+k+')');const row=v instanceof ArrayBuffer||ArrayBuffer.isView(v)?{k,b:await b64Of(new Blob([v]))}:{k,v};parts.push(new Blob([JSON.stringify(row)+'\n']));if(++n%5===0)busy('Yedek hazırlanıyor… '+n+' / '+ks.length)}
+let bkBusy=false;
+async function backup(auto){if(bkBusy)return false;bkBusy=true;const busy=auto?()=>{}:busyShow;busy('Yedek hazırlanıyor…');try{if(!db)throw new Error('tarayıcı depolaması kullanılamıyor');await savePage();saveState();
+    const ids=new Set(st.books.map(b=>b.id)),ks=(await allKeys()).filter(k=>{const m=KRE.exec(k);return m&&ids.has(+m[2])}),parts=[new Blob([JSON.stringify({app:'defter',v:1,at:Date.now(),books:st.books,pages:st.pages,marks:st.marks,plan:st.plan,tab:st.tab})+'\n'])];let n=0;
+    for(const k of ks){if(auto&&(drawing||penNear()))await new Promise(r=>setTimeout(r,1500));const v=await idbGet(k);if(v==null)throw new Error('bir sayfa okunamadı ('+k+')');const row=v instanceof ArrayBuffer||ArrayBuffer.isView(v)?{k,b:await b64Of(new Blob([v]))}:v.b instanceof ArrayBuffer?{k,v:{...v,b:0},b:await b64Of(new Blob([v.b]))}:{k,v};parts.push(new Blob([JSON.stringify(row)+'\n']));if(++n%5===0)busy('Yedek hazırlanıyor… '+n+' / '+ks.length)}
     parts.push(new Blob([JSON.stringify({end:n})+'\n']));const d=new Date(),z=x=>String(x).padStart(2,'0');
-    await saveBlob(new Blob(parts,{type:'application/octet-stream'}),`defter-yedek-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.defter`);
-    st.lastBk=Date.now();saveState();$('bkdlg').classList.remove('open');flash('Yedek dosyası hazır')}
-  catch(e){flash('Yedek alınamadı: '+(e.message||e),'#b8504a')}finally{busy()}}
+    await saveBlob(new Blob(parts,{type:'application/octet-stream'}),`defter-${auto?'otomatik':'yedek'}-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.defter`,auto);
+    if(auto)return true;st.lastBk=Date.now();saveState();$('bkdlg').classList.remove('open');flash('Yedek dosyası hazır')}
+  catch(e){flash((auto?'Otomatik yedek':'Yedek')+' alınamadı: '+(e.message||e),'#b8504a')}finally{busy();bkBusy=false}return false}
 async function* fileLines(f){const r=f.stream().getReader(),dec=new TextDecoder();let acc=[];for(;;){const {done,value}=await r.read();let s=done?dec.decode():dec.decode(value,{stream:true}),i;while((i=s.indexOf('\n'))>=0){acc.push(s.slice(0,i));yield acc.join('');acc=[];s=s.slice(i+1)}if(s)acc.push(s);if(done)break}if(acc.length)yield acc.join('')}
 let bkFile=null,bkHead=null;
-$('bkf').addEventListener('change',async()=>{const f=$('bkf').files[0];if(!f)return;busy('Yedek denetleniyor…');
+$('bkf').addEventListener('change',async()=>{const f=$('bkf').files[0];if(!f)return;const busy=busyShow;busy('Yedek denetleniyor…');
   try{let n=0,head=null,last='';for await(const l of fileLines(f)){if(n===0){try{head=JSON.parse(l)}catch(e){}if(!head||head.app!=='defter'||!Array.isArray(head.books)||!head.books.length)throw new Error('bu bir Defter yedeği değil');if(head.v>1)throw new Error('yedek daha yeni bir sürümle alınmış, önce uygulamayı güncelle')}last=l;n++}
     let end=null;try{end=JSON.parse(last).end}catch(e){}if(end!==n-2)throw new Error('yedek dosyası eksik ya da bozuk');
     bkFile=f;bkHead=head;$('bkinfo').textContent=new Date(head.at).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'})+' tarihli yedek: '+head.books.length+' defter, '+end+' kayıt. Nasıl yüklensin?';
     $('bkbtns').innerHTML='<button class="cbtn pri" data-a="add">Şimdiki defterlerin yanına ekle</button><button class="cbtn" data-a="rep">Şimdiki defterleri sil, yedeği koy</button><button class="cbtn" data-a="back">Vazgeç</button>'}
   catch(e){flash('Yedek açılamadı: '+(e.message||e),'#b8504a')}finally{busy()}});
 const okImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp)[;,]/.test(s),okV=v=>Array.isArray(v)&&v.length===2&&v.every(x=>x>0&&x<2e4)?[+v[0],+v[1]]:undefined;
-function cleanRow(pre,row){if(pre==='pdf-'){const s=atob(row.b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}const v=row.v;
+const unB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+function cleanRow(pre,row){if(pre==='pdf-')return unB64(row.b);const v=row.v;
+  if(pre==='rec-')return v&&row.b&&/^audio\/[\w-]+$/.test(v.m)?{m:v.m,at:+v.at||0,dur:+v.dur||0,b:unB64(row.b)}:null;
   if(pre==='bg-')return okImg(v)?v:null;
   if(pre==='im-'){const a=(v&&Array.isArray(v.a)?v.a:[]).filter(o=>o&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(o.t==='img'?okImg(o.s)&&o.i:o.t==='txt'&&Array.isArray(o.lines)&&o.nw>0));return a.length?{v:okV(v.v),a}:null}
   if(typeof v==='string')return okImg(v)?v:null;return v&&okImg(v.u)&&v.d>0?{u:v.u,d:+v.d,v:okV(v.v)}:null}
-async function restore(rep){const f=bkFile,h=bkHead;if(!f)return;$('bkdlg').classList.remove('open');busy('Geri yükleniyor…');const map=new Map(),nb=[];
+async function restore(rep){const busy=busyShow;const f=bkFile,h=bkHead;if(!f)return;$('bkdlg').classList.remove('open');busy('Geri yükleniyor…');const map=new Map(),nb=[];
   try{if(!db)throw new Error('tarayıcı depolaması kullanılamıyor');await savePage();
     for(const b of h.books){const id=st.nextId++;map.set(+b.id,id);const t=typeof b.t==='string'&&b.t!=='p'&&TN[b.t]?b.t:b.k?'k':'c';nb.push({id,k:t==='k'&&!b.pdf,t:b.pdf?undefined:t,pdf:b.pdf?true:undefined,n:b.pdf?Math.max(1,b.n|0):undefined,def:String(b.def||'Defter').slice(0,80),name:String(b.name||'').slice(0,200),art:!!b.art,arch:b.arch?true:undefined,archAt:+b.archAt||undefined})}
     saveState();let n=-1,bad=0;for await(const l of fileLines(f)){n++;if(n===0)continue;const row=JSON.parse(l);if('end' in row)break;const m=KRE.exec(row.k);if(!m||!map.has(+m[2]))continue;const v=cleanRow(m[1],row);if(!v){bad++;continue}
       if(!await idbPut((m[1]||'')+map.get(+m[2])+(m[3]||''),v))throw new Error('depolama alanı yetersiz');if(n%5===0)busy('Geri yükleniyor… '+n)}
     const old=st.books.map(b=>b.id);st.books.push(...nb);for(const [o,id] of map){const last=(nb.find(b=>b.id===id).n||PAGES)-1;st.pages[id]=Math.max(0,Math.min(last,(h.pages||{})[o]|0));const mk=(h.marks||{})[o];if(Array.isArray(mk))st.marks[id]=mk.filter(p=>Number.isInteger(p)&&p>=0&&p<=last)}
+    if(h.plan&&(rep||!(st.plan.week.length+st.plan.todo.length))){st.plan=cleanPlan(h.plan);planSync()}
     if(nb.every(b=>b.arch))nb[0].arch=undefined;const want=nb.find(b=>b.id===map.get(+h.tab)&&!b.arch)||nb.find(b=>!b.arch);st.tab=want.id;saveState();
     if(rep){for(const id of old)wipeBook(id);saveState()}
     renderTabs();artSync();loadPage();updArch();flash(nb.length+' defter geri yüklendi'+(bad?', '+bad+' bozuk kayıt atlandı':''))}
   catch(e){for(const id of map.values())if(!book(id))wipeKeys(id);flash('Geri yüklenemedi, defterlerin olduğu gibi duruyor: '+(e.message||e),'#b8504a')}finally{busy();bkFile=null}}
-$('bkbtns').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='save')backup();else if(a==='load'){$('bkf').value='';$('bkf').click()}else if(a==='add')restore(false);else if(a==='back')bkOpen();
+$('bkbtns').addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='auto'){st.noAuto=!e.target.checked;saveState()}else if(a==='save')backup();else if(a==='load'){$('bkf').value='';$('bkf').click()}else if(a==='add')restore(false);else if(a==='back')bkOpen();
   else if(a==='rep'){$('bkdlg').classList.remove('open');dlgOpen('rep','Defterleri değiştir','Şu an uygulamada olan bütün defterler silinecek, yerlerine yedektekiler gelecek. Bu işlem geri alınamaz. Devam etmek için şifreyi gir.',{input:true,pin:true,ok:'Değiştir',okCls:'danger'})}});
 shSync();selBar();histBtns();
+// ===== ortak: pencereleri kapatma =====
+for(const b of document.querySelectorAll('.ovl [data-x]'))b.onclick=()=>b.closest('.ovl').classList.remove('open');
+const APP=window.DefterApp||null,z2=x=>String(x).padStart(2,'0'),mmss=s=>(s>=3600?Math.floor(s/3600)+':':'')+z2(Math.floor(s/60)%60)+':'+z2(Math.floor(s)%60);
+const keysOf=(a,b)=>new Promise((res,rej)=>{const q=db.transaction('pages').objectStore('pages').getAllKeys(IDBKeyRange.bound(a,b||a+'\uffff'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+// iki dokunuşla silme: ilk dokunuş sorar
+function sure(b,fn){if(b.dataset.s){fn();return}b.dataset.s=1;const t=b.textContent;b.textContent='Silinsin mi?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=t}},3000)}
+// ===== ses kaydı: 'rec-defter-sayfa-zaman' anahtarında {m,at,dur,b} =====
+let rec=null,recUrls=[];
+const recPage=()=>'rec-'+key(st.tab,cur())+'-';
+async function recBadge(){const k=recPage();let n=0;if(db)n=(await keysOf(k).catch(()=>[])).length;if(k===recPage())$('recbtn').textContent=n?'Ses ('+n+')':'Ses kaydı'}
+async function recStore(R,last){if(!R.parts.length)return true;const b=await new Blob(R.parts,{type:R.m}).arrayBuffer();if(R.end&&!last)return true;return idbPut(R.k,{m:R.m,at:R.at,dur:R.dur(),b})}
+async function recStart(){if(rec)return;if(!db){flash('Depolama kapalı, kayıt yapılamıyor','#b8504a');return}let s;const k=recPage()+Date.now();
+  if(!navigator.mediaDevices||!window.MediaRecorder){flash('Bu cihaz ses kaydını desteklemiyor','#b8504a');return}
+  rec={wait:true};try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){rec=null;flash(e.name==='NotFoundError'?'Mikrofon bulunamadı':'Mikrofon izni verilmedi. Tablet ayarlarından Defter için mikrofona izin verin','#b8504a');return}
+  try{const m=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||'',r=new MediaRecorder(s,{mimeType:m||undefined,audioBitsPerSecond:32000}),t0=Date.now();
+    const R=rec={r,s,k,m:(r.mimeType||m||'audio/webm').split(';')[0],at:t0,parts:[],n:0,end:0,dur:()=>Math.round(((R.end||Date.now())-t0)/1000)};
+    r.ondataavailable=e=>{if(e.data.size)R.parts.push(e.data);if(!R.end&&++R.n%3===0)recStore(R).then(ok=>{if(!ok&&!R.end){flash('Depolama alanı doldu, kayıt durduruldu','#b8504a');recStop()}})};
+    r.onstop=async()=>{for(const t of s.getTracks())t.stop();const ok=await recStore(R,true);flash(ok?'Ses kaydı kaydedildi ('+mmss(R.dur())+')':'Ses kaydı kaydedilemedi: depolama alanı yetersiz',ok?'':'#b8504a');recBadge();if($('recdlg').classList.contains('open'))recList()};
+    s.getAudioTracks()[0].onended=()=>recStop();r.start(5000);
+    R.t=setInterval(()=>$('rect').textContent='● '+mmss(R.dur()),500);$('rect').textContent='● 00:00';$('recpill').classList.add('open');$('recbtn').classList.add('on');$('recdlg').classList.remove('open');if(APP&&APP.keepScreen)APP.keepScreen(true)}
+  catch(e){for(const t of s.getTracks())t.stop();rec=null;flash('Kayıt başlatılamadı: '+(e.message||e),'#b8504a')}}
+function recStop(){const R=rec;if(!R||R.wait)return;rec=null;R.end=Date.now();clearInterval(R.t);$('recpill').classList.remove('open');$('recbtn').classList.remove('on');if(APP&&APP.keepScreen)APP.keepScreen(false);if(R.r.state!=='inactive')R.r.stop()}
+$('recstop').onclick=recStop;$('recgo').onclick=recStart;
+// uygulama arka plana geçince Android mikrofonu susturur; boş kayıt sürmesin
+addEventListener('visibilitychange',()=>{if(document.hidden)recStop()});
+async function recList(){for(const u of recUrls)URL.revokeObjectURL(u);recUrls=[];const k=recPage();$('recinfo').textContent=nameOf(st.tab)+', sayfa '+(cur()+1)+'. Kayıt bu sayfaya bağlı kalır. Kayıt sürerken yazabilir, sayfa değiştirebilirsin. Uygulamadan çıkarsan kayıt durur ve saklanır.';
+  const ks=db?await keysOf(k):[];if(k!==recPage())return;$('reclist').innerHTML='';for(const q of ks.reverse()){const v=await idbGet(q);if(!v||k!==recPage())continue;const d=document.createElement('div');d.className='rc';d.innerHTML='<div><span></span><button class="del">Sil</button></div><audio controls preload="metadata"></audio>';
+    d.querySelector('span').textContent=new Date(v.at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})+' · '+mmss(v.dur);const a=d.querySelector('audio'),u=URL.createObjectURL(new Blob([v.b],{type:v.m}));recUrls.push(u);
+    a.onloadedmetadata=()=>{if(a.duration===Infinity){a.ontimeupdate=()=>{a.ontimeupdate=null;a.currentTime=0};a.currentTime=1e7}};a.src=u; // süre bilgisi olmayan kayıtta ileri sarma için
+    d.querySelector('.del').onclick=e=>sure(e.target,async()=>{await idbPut(q,null);recList();recBadge()});$('reclist').appendChild(d)}}
+$('recbtn').onclick=()=>{if(rec){flash('Kayıt sürüyor');return}$('recdlg').classList.add('open');recList()};
+// ===== arama: metin kutuları ve PDF yazıları =====
+const fold=t=>{let o='';for(const c of t)o+=c.length>1?'  ':(norm(c)[0]||' ');return o}; // uzunluğu korur, böylece bulunan yer asıl yazıda da aynı yerdedir
+let schRun=0,schT=null;const txtIdx=new Map();
+async function pdfTexts(id){const c=await idbGet('tx-'+id);if(c)return c;const d=await pdfDoc(id),out=[];for(let p=1;p<=d.numPages;p++){const pg=await d.getPage(p),t=await pg.getTextContent();out.push(t.items.map(i=>i.str+(i.hasEOL?' ':'')).join('').replace(/\s+/g,' '));pg.cleanup()}idbPut('tx-'+id,out);return out}
+function snip(t,i,n){const a=Math.max(0,i-40),b=Math.min(t.length,i+n+60);return (a?'…':'')+esc(t.slice(a,i))+'<mark>'+esc(t.slice(i,i+n))+'</mark>'+esc(t.slice(i+n,b))+(b<t.length?'…':'')}
+async function search(){const run=++schRun,q=fold($('schq').value.trim().replace(/\s+/g,' ')),L=$('schlist'),info=$('schinfo');L.innerHTML='';if(q.length<2){info.textContent='Metin kutularında ve PDF’lerde arar. El yazısında ve taranmış PDF’lerde arama yapamaz.';return}
+  if(!db){info.textContent='Bu tarayıcıda depolama kapalı.';return}let n=0,noText=[];const stop=()=>run!==schRun;
+  const add=(b,p,html,hit)=>{if(n++>=200)return;const e=document.createElement('button');e.className='shi';e.innerHTML='<b></b><small></small>';e.firstChild.textContent=(b.name||b.def)+(p==null?'':' · sayfa '+(p+1))+(b.arch?' (arşivde)':'');e.lastChild.innerHTML=html;e.onclick=()=>schGo(b,p,hit,q);L.appendChild(e)};
+  info.textContent='Aranıyor…';await savePage();if(stop())return;
+  for(const b of st.books){const nm=(b.name||b.def),i=fold(nm).indexOf(q);if(i>=0)add(b,null,'Defter adı: '+snip(nm,i,q.length))}
+  for(const b of st.books){const ks=(await keysOf('im-'+b.id+'-')).sort((x,y)=>x.split('-')[2]-y.split('-')[2]);for(const k of ks){if(stop())return;let T=txtIdx.get(k);if(!T){const v=await idbGet(k);T=v&&v.a?v.a.filter(o=>o.t==='txt').map(o=>({t:o.txt.replace(/\s/g,' '),x:o.x,y:o.y,w:o.w,h:o.h})):[];txtIdx.set(k,T)}
+      for(const o of T){const i=fold(o.t).indexOf(q);if(i>=0)add(b,+k.split('-')[2],snip(o.t,i,q.length),o)}}}
+  for(const b of st.books){if(!b.pdf)continue;info.textContent='PDF okunuyor: '+(b.name||b.def)+'…';let P;try{await loadPdfJs();P=await pdfTexts(b.id)}catch(e){noText.push(b.name||b.def);continue}if(stop())return;
+    if(!P.some(t=>t.trim().length>3)){noText.push(b.name||b.def);continue}P.forEach((t,p)=>{const f=fold(t),i=f.indexOf(q);if(i<0)return;const c=f.split(q).length-1;add(b,p,snip(t,i,q.length)+(c>1?' <b>('+c+' yerde)</b>':''),'pdf')})}
+  if(stop())return;info.textContent=(n?n+' sonuç'+(n>200?', ilk 200’ü gösteriliyor':''):'Sonuç bulunamadı')+'.'+(noText.length?' Yazısı okunamayan PDF: '+noText.join(', ')+'.':'')}
+async function schGo(b,p,hit,q){$('schdlg').classList.remove('open');$('schq').blur();if(b.arch){flash('Bu defter arşivde. Önce Arşiv’den geri getir','#b8504a');return}
+  await savePage();if(p!=null&&p!==(st.pages[b.id]||0)){if(b.id===st.tab)await goPage(p);else st.pages[b.id]=p}if(b.id!==st.tab)await goTab(b.id);if(p==null)return;
+  for(let i=0;i<100&&loading;i++)await new Promise(r=>setTimeout(r,50));if(st.tab!==b.id||cur()!==p)return;let box=null;
+  if(hit==='pdf'){try{const pw=await pageWords(b.id,p),w0=q.split(' ')[0],w=pw.words.find(w=>fold(w.s).includes(w0));if(w){const s=Math.min(PW/pw.w,PH/pw.h),ox=(PW-pw.w*s)/2;box=[ox+w.x0*s,w.y0*s,ox+w.x1*s,w.y1*s]}}catch(e){}}else if(hit)box=[hit.x,hit.y,hit.x+hit.w,hit.y+hit.h];
+  if(box&&st.tab===b.id&&cur()===p){dhl.style.cssText=`display:block;left:${box[0]-3}px;top:${box[1]-3}px;width:${box[2]-box[0]+6}px;height:${box[3]-box[1]+6}px`;setTimeout(()=>{if(!dictOn)dhl.style.display='none'},4000)}}
+$('schbtn').onclick=()=>{$('schdlg').classList.add('open');search();setTimeout(()=>$('schq').focus(),30)};
+$('schq').addEventListener('input',()=>{schRun++;clearTimeout(schT);schT=setTimeout(search,350)});
+$('schq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(schT);$('schq').blur();search()}});
+// ===== ders programı, ödev ve sınav =====
+const cleanPlan=p=>{p=p&&typeof p==='object'?p:{};const id=()=>Math.random().toString(36).slice(2,10),T=t=>/^\d\d:\d\d$/.test(t);return {rem:!!p.rem,week:(Array.isArray(p.week)?p.week:[]).filter(x=>x&&x.d>=0&&x.d<=6&&T(x.t)&&x.n).map(x=>({id:id(),d:+x.d,t:x.t,n:String(x.n).slice(0,60)})),
+  todo:(Array.isArray(p.todo)?p.todo:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&T(x.t)&&x.n).map(x=>({id:id(),k:['Ödev','Sınav'].includes(x.k)?x.k:'Diğer',n:String(x.n).slice(0,120),d:x.d,t:x.t,l:Math.max(0,+x.l||0),ok:!!x.ok}))}};
+st.plan=cleanPlan(st.plan);
+const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],evAt=x=>new Date(x.d+'T'+x.t).getTime(),remAt=x=>evAt(x)-x.l*6e4;
+const trDate=t=>new Date(t).toLocaleString('tr-TR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+// bildirimleri Android kurar; tek seferlik {at}, haftalık {day,min}
+function planSync(){if(!APP||!APP.setReminders)return;const L=st.plan.todo.filter(x=>!x.ok&&evAt(x)>Date.now()).flatMap(x=>[...new Set([remAt(x),evAt(x)])].filter(t=>t>Date.now()).map(at=>({at,title:x.k+': '+x.n,text:trDate(evAt(x))})));
+  if(st.plan.rem)for(const x of st.plan.week){let m=+x.t.slice(0,2)*60+ +x.t.slice(3)-10,d=x.d;if(m<0){m+=1440;d=(d+6)%7}L.push({day:d,min:m,title:x.n+' dersi',text:'10 dakika sonra, saat '+x.t})}APP.setReminders(JSON.stringify(L))}
+function planSave(ask){stateDirty=true;saveState();planSync();if(ask&&APP&&APP.askNotify)APP.askNotify();planRender()}
+let plT='todo';
+function planRender(){for(const b of $('pltabs').children)b.classList.toggle('on',b.dataset.t===plT);$('pl-todo').hidden=plT!=='todo';$('pl-week').hidden=plT!=='week';
+  $('plnote').textContent=!APP||!APP.setReminders?'Bildirimler yalnızca tablet uygulamasında çalışır.':APP.canNotify()?'Bildirim uygulama kapalıyken de gelir, birkaç dakika gecikebilir. Önceden hatırlatmaya ek olarak vaktinde de gelir.':'Bildirim izni kapalı. Tablet ayarlarından Defter için bildirimleri açın.';
+  const now=Date.now(),T=[...st.plan.todo].sort((a,b)=>a.ok-b.ok||evAt(a)-evAt(b));$('tdlist').innerHTML=T.length?T.map(x=>`<div class="td${x.ok?' ok':evAt(x)<now?' late':''}"><input type="checkbox" data-i="${x.id}" aria-label="Yapıldı"${x.ok?' checked':''}><span>${esc(x.k)}: ${esc(x.n)}<small>${esc(trDate(evAt(x)))}${!x.ok&&evAt(x)<now?' · günü geçti':''}</small></span><button class="del" data-i="${x.id}" aria-label="Sil">×</button></div>`).join(''):'<p>Henüz ödev ya da sınav yok.</p>';
+  const td=new Date().getDay();$('wk').innerHTML=[1,2,3,4,5,6,0].map(d=>`<div class="wd${d===td?' now':''}"><h4>${DAYS[d]}</h4>${st.plan.week.filter(x=>x.d===d).sort((a,b)=>a.t<b.t?-1:1).map(x=>`<div class="li"><button data-n="${esc(x.n)}"><small>${x.t}</small>${esc(x.n)}</button><button class="del" data-i="${x.id}" aria-label="Sil">×</button></div>`).join('')}</div>`).join('');$('wk-r').checked=st.plan.rem;
+  $('wk-names').innerHTML=[...new Set(activeBooks().map(b=>b.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
+const dayStr=d=>d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());
+$('planbtn').onclick=()=>{if(!$('td-d').value){const d=new Date();d.setDate(d.getDate()+1);$('td-d').value=dayStr(d)}planRender();$('plandlg').classList.add('open')};
+$('pltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){plT=b.dataset.t;planRender()}});
+$('td-add').onclick=()=>{const x={id:Math.random().toString(36).slice(2,10),k:$('td-k').value,n:$('td-n').value.trim(),d:$('td-d').value,t:$('td-t').value||'09:00',l:+$('td-l').value,ok:false};if(!x.n){flash('Önce ne olduğunu yaz','#b8504a');return}if(!x.d||!(evAt(x)>Date.now())){flash('Gelecekte bir tarih ve saat seç','#b8504a');return}
+  st.plan.todo.push(x);$('td-n').value='';planSave(true);flash('Eklendi. Hatırlatma: '+trDate(remAt(x)>Date.now()?remAt(x):evAt(x)))};
+$('tdlist').addEventListener('click',e=>{const i=e.target.dataset.i;if(!i)return;const x=st.plan.todo.find(t=>t.id===i);if(!x)return;if(e.target.type==='checkbox'){x.ok=e.target.checked;planSave()}else sure(e.target,()=>{st.plan.todo=st.plan.todo.filter(t=>t!==x);planSave()})});
+$('wk-add').onclick=()=>{const n=$('wk-n').value.trim();if(!n||!$('wk-t').value){flash('Dersin adını ve saatini yaz','#b8504a');return}st.plan.week.push({id:Math.random().toString(36).slice(2,10),d:+$('wk-d').value,t:$('wk-t').value,n});$('wk-n').value='';planSave()};
+$('wk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i){sure(b,()=>{st.plan.week=st.plan.week.filter(x=>x.id!==b.dataset.i);planSave()});return}const t=norm(b.dataset.n),k=activeBooks().find(x=>norm(x.name||x.def)===t);if(k){$('plandlg').classList.remove('open');goTab(k.id)}else flash('"'+b.dataset.n+'" adında açık defter yok','#b8504a')});
+$('wk-r').onchange=e=>{st.plan.rem=e.target.checked;planSave(e.target.checked)};
+planSync();
+// ===== otomatik günlük yedek (yalnız tablet uygulamasında) =====
+async function autoBackup(){if(!APP||!APP.endAuto||st.noAuto||bkBusy||rec||flt||drawing||penNear()||document.hidden||$('busy').classList.contains('open'))return;
+  if(Date.now()-(st.lastAuto||0)<20*36e5||(st.lastAuto&&st.saved<=st.lastAuto))return;const t0=Date.now();
+  if(await backup(true)){st.lastAuto=t0;saveState();if(Date.now()-(st.lastBk||0)>7*864e5&&Date.now()-(st.lastAsk||0)>7*864e5&&!document.querySelector('.ovl.open')){st.lastAsk=Date.now();saveState();bkOpen()}}}
+setTimeout(()=>{autoBackup();setInterval(autoBackup,60000)},20000);
 var dictReady=true;
 }
 </script>
