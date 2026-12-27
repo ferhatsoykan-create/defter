@@ -9,6 +9,7 @@ import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -27,9 +28,15 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.BufferedOutputStream;
@@ -47,6 +54,9 @@ public class MainActivity extends Activity {
     private static final int KEEP_AUTO = 3;
 
     private WebView web;
+    private FrameLayout root;
+    private volatile boolean fullscreen;
+    private volatile float topDp;
     private ValueCallback<Uri[]> fileCallback;
     private File cameraFile;
     private PermissionRequest micRequest;
@@ -73,7 +83,11 @@ public class MainActivity extends Activity {
 
         web = new WebView(this);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        fullscreen = getPreferences(MODE_PRIVATE).getBoolean("fullscreen", false);
+        setupInsets();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -107,6 +121,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 v.evaluateJavascript(BRIDGE_JS, null);
+                tellScreen();
             }
         });
 
@@ -187,6 +202,66 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    /**
+     * Android 15'te uygulama sistem çubuklarının altına kadar uzanır. Küçük ekranda sayfa saat ile
+     * tablet tuşlarının arasında kalır; tam ekranda çubuklar gizlenir, üstteki boşluğu sayfa kendisi bırakır.
+     */
+    private void setupInsets() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+            getWindow().setAttributes(lp);
+        }
+        getWindow().setStatusBarColor(0);
+        getWindow().setNavigationBarColor(0);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+        paintBars(getResources().getConfiguration());
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, in) -> {
+            Insets bars = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets ime = in.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, fullscreen ? 0 : bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            topDp = bars.top / getResources().getDisplayMetrics().density;
+            tellScreen();
+            return WindowInsetsCompat.CONSUMED;
+        });
+        applyFullscreen();
+    }
+
+    private void applyFullscreen() {
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), root);
+        c.setAppearanceLightStatusBars(false);
+        c.setAppearanceLightNavigationBars(false);
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (fullscreen) c.hide(WindowInsetsCompat.Type.systemBars());
+        else c.show(WindowInsetsCompat.Type.systemBars());
+        ViewCompat.requestApplyInsets(root);
+        tellScreen();
+    }
+
+    private void tellScreen() {
+        web.evaluateJavascript("window.defterScreen&&defterScreen(" + fullscreen + "," + topDp + ")", null);
+    }
+
+    /** Çubukların arkası, sayfanın üst ve alt şeridiyle aynı renk olsun. */
+    private void paintBars(Configuration cfg) {
+        boolean dark = (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        root.setBackgroundColor(dark ? 0xFF0A1520 : 0xFF24496D);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration cfg) {
+        super.onConfigurationChanged(cfg);
+        paintBars(cfg);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        // Klavye ya da paylaşım menüsünden dönünce çubuklar geri gelmiş olabilir.
+        if (has && fullscreen) applyFullscreen();
     }
 
     private Uri shareUri(File f) {
@@ -347,6 +422,20 @@ public class MainActivity extends Activity {
                 for (int i = 0; c != null && c.moveToNext(); i++)
                     if (i >= KEEP_AUTO) getContentResolver().delete(ContentUris.withAppendedId(base, c.getLong(0)), null, null);
             } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public String screenState() {
+            return (fullscreen ? "1," : "0,") + topDp;
+        }
+
+        @JavascriptInterface
+        public void setFullscreen(final boolean on) {
+            runOnUiThread(() -> {
+                fullscreen = on;
+                getPreferences(MODE_PRIVATE).edit().putBoolean("fullscreen", on).apply();
+                applyFullscreen();
+            });
         }
 
         @JavascriptInterface

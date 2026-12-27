@@ -50,7 +50,7 @@ button{font:inherit;cursor:pointer}
 .pal button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
 .ppo{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:12px;font-weight:700}
 .ppo input{width:44px;height:28px;border:0;padding:0;background:none;cursor:pointer}
-#flib{position:fixed;top:30px;right:0;bottom:0;width:min(400px,calc(100vw - 50px));background:#f7f9fc;color:#1d2633;z-index:22;box-shadow:-8px 0 30px rgba(0,0,0,.35);display:none;flex-direction:column}
+#flib{position:fixed;top:calc(30px + var(--strip,0px));right:0;bottom:0;width:min(400px,calc(100vw - 50px));background:#f7f9fc;color:#1d2633;z-index:22;box-shadow:-8px 0 30px rgba(0,0,0,.35);display:none;flex-direction:column}
 #flib.open{display:flex}
 .flh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;background:#24496d;color:#fff}.flh b{font-size:16px}.flh span{font-size:12px;opacity:.8}
 .flh button{margin-left:auto;background:none;border:0;color:#fff;font-size:24px;width:36px;height:36px}
@@ -67,7 +67,7 @@ button{font:inherit;cursor:pointer}
 .fi .fb{display:flex;gap:6px}.fi .fb button{border:0;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;background:#e4ebf2;color:#24496d}
 .fi .fb button.put{background:#24496d;color:#fff}
 #flempty{padding:20px;text-align:center;color:#778}
-#placebar{position:fixed;top:36px;left:50%;transform:translateX(-50%);background:#24496d;color:#fff;padding:6px 8px 6px 14px;border-radius:999px;font-weight:700;font-size:13px;z-index:26;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#placebar{position:fixed;top:calc(36px + var(--strip,0px));left:50%;transform:translateX(-50%);background:#24496d;color:#fff;padding:6px 8px 6px 14px;border-radius:999px;font-weight:700;font-size:13px;z-index:26;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #placebar.open{display:flex}#placebar button{border:0;border-radius:999px;background:#fff;color:#24496d;font-weight:800;padding:4px 12px}
 #page.placing{cursor:copy!important}
 #brsw{display:block;width:8px;height:8px;border-radius:50%;position:absolute;right:4px;bottom:4px;border:1px solid #fff}.tb{position:relative}
@@ -170,7 +170,7 @@ button{font:inherit;cursor:pointer}
 #flt i[data-c="00"]{left:0;top:0;cursor:nwse-resize}#flt i[data-c="10"]{left:100%;top:0;cursor:nesw-resize}#flt i[data-c="01"]{left:0;top:100%;cursor:nesw-resize}#flt i[data-c="11"]{left:100%;top:100%;cursor:nwse-resize}
 .pill{position:fixed;left:50%;transform:translateX(-50%);background:#24496d;color:#fff;padding:6px 8px;border-radius:14px;font-weight:700;font-size:13px;z-index:26;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:calc(100vw - 100px)}
 .pill.open{display:flex}.pill button{border:0;border-radius:999px;background:#fff;color:#24496d;font-weight:800;font-size:13px;padding:0 13px;height:34px}.pill button.pri{background:var(--acc);color:#1d2633}.pill button.danger{background:#b8504a;color:#fff}
-#fltbar{top:66px}#selbar{bottom:46px;padding-left:14px}#selbar button{height:28px}
+#fltbar{top:calc(66px + var(--strip,0px))}#selbar{bottom:46px;padding-left:14px}#selbar button{height:28px}
 #zoomchip{position:fixed;right:10px;bottom:46px;z-index:24;border:0;border-radius:999px;background:#24496d;color:#fff;font-weight:800;font-size:13px;height:34px;padding:0 14px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}#zoomchip.open{display:block}
 #shplab{position:fixed;z-index:27;background:#1d2633;color:#fff;font:700 13px ui-monospace,Menlo,Consolas,monospace;border-radius:8px;padding:3px 8px;pointer-events:none;display:none;white-space:nowrap}
 #shppanel{position:fixed;left:48px;top:120px;z-index:25;background:#1d2633;color:#fff;border-radius:14px;padding:10px 12px 12px;width:250px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}#shppanel.open{display:block}
@@ -185,7 +185,7 @@ button{font:inherit;cursor:pointer}
 .pgi{border:3px solid transparent;border-radius:10px;background:#33415a;color:#fff;padding:4px;font-weight:700;font-size:13px;position:relative}.pgi.on{border-color:var(--acc)}.pgi canvas{width:100%;display:block;border-radius:5px;background:#fffdf6}.pgi b{position:absolute;right:8px;top:4px;color:#e08a00;font-size:22px;line-height:1}
 #n-mark.on{background:var(--acc);color:#1d2633}#bkbtn{border-color:#7CFFB2;color:#7CFFB2}
 #head{overflow-x:auto;scrollbar-width:none}#status{padding-left:8px}
-#size{height:clamp(70px,calc(100vh - 730px),210px)}
+#size{height:clamp(70px,calc(100vh - 770px - var(--strip,0px)),210px)}
 #title{flex:none;max-width:40vw}#kind{flex:none}
 @font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(lib/nunito-latin-ext.woff2) format('woff2');unicode-range:U+100-130,U+132-151,U+154-2BA,U+2BD-2C5,U+2C7-2CC,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(lib/nunito-latin.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215}
@@ -201,11 +201,18 @@ button{font:inherit;cursor:pointer}
 .del{color:#ffaaa5!important;min-width:30px;min-height:30px}
 .td{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;background:#26324a;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:14px}.td input{width:22px!important;height:22px;min-height:0!important;accent-color:var(--acc)}.td small{display:block;opacity:.8;font-size:12px}.td.ok{opacity:.5}.td.late small{color:#ffaaa5;opacity:1}.td button{border:0;background:none;font-size:18px}
 .rc{background:#26324a;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;font-weight:700}.rc div{display:flex;justify-content:space-between;align-items:center;gap:8px}.rc button{border:0;border-radius:8px;background:none;font-weight:700}.rc audio{width:100%;height:40px;margin-top:4px}
-#recpill{top:66px;background:#b3001b}#recpill.open~#fltbar,#recpill.open~#x{top:122px}
+#recpill{top:calc(66px + var(--strip,0px));background:#b3001b}#recpill.open~#fltbar{top:calc(122px + var(--strip,0px))}
+/* tam ekranda en üstte ince şerit: ortası çentik ve Samsung bölünmüş ekran çizgisi için boş kalır */
+#strip{display:none;flex:none;height:var(--strip,24px);background:var(--bar);color:#fff;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+.appfs #strip{display:flex}.appfs #brand{display:none}#strip b{font-weight:800;font-size:14px}
+.app #clock{display:none}@media(max-height:950px){.app .tb{height:34px}}#fsbtn{border-color:#fff;background:rgba(255,255,255,.18)}
+.ovl{padding-top:calc(14px + var(--strip,0px))}.ovl .ad{max-height:calc(100vh - 28px - var(--strip,0px))}#pgdlg .ad{height:calc(100vh - 28px - var(--strip,0px))}
+@media(max-width:1260px) and (min-width:601px){#head{flex-wrap:wrap;row-gap:4px;padding:4px 8px}}
 </style>
 </head>
 <body>
-<header id="top"><div id="brand">Defter <span id="ver">V1.6</span></div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
+<div id="strip"><b id="stripb"></b><span id="stripc"></span></div>
+<header id="top"><div id="brand">Defter <span id="ver">V1.7</span></div><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
 <div id="main">
   <aside id="tools" aria-label="Araçlar">
     <button class="tb" id="t-undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Geri al</button>
@@ -231,12 +238,11 @@ button{font:inherit;cursor:pointer}
     <button class="tb" id="t-calc" title="Hesap makinesi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h0M15.5 12h.5M8 16h1M12 16h0M15.5 16h.5" stroke-linecap="round"/></svg>Hesap</button>
     <button class="tb" id="t-clr" title="Sayfayı temizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Temizle</button>
     <div class="sep"></div>
-    <button class="tb" id="t-fs" title="Tam ekran (F11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tam ekran</button>
     <button class="tb" id="savebtn" title="Kaydet (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>Kaydet</button>
     <div id="clock" aria-label="Saat"><span id="ckhm">--:--</span><small id="cks">--</small></div>
   </aside>
   <main id="stage">
-    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="schbtn" class="hb">Ara</button><button id="planbtn" class="hb">Program</button><button id="recbtn" class="hb">Ses kaydı</button><button id="bkbtn" class="hb">Yedekle</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
+    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="fsbtn" class="hb">Tam ekran</button><button id="schbtn" class="hb">Ara</button><button id="planbtn" class="hb">Program</button><button id="recbtn" class="hb">Ses kaydı</button><button id="bkbtn" class="hb">Yedekle</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
     <div id="wrap"><div id="page"><canvas id="bgc"></canvas><canvas id="obj"></canvas><canvas id="ink"></canvas><canvas id="tmp"></canvas></div></div>
     <div id="nav">
       <button class="nb" id="n-first">⏮ En baş</button>
@@ -416,7 +422,7 @@ function drawBgOn(bx,W,H,b,num,img){
 }}
 function fit(){const w=$('wrap'),a=w.clientWidth,h=w.clientHeight;if(!a||!h)return;
   if(PW&&a===VW&&h<VH&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return; // ekran klavyesi açıldı: sayfayı küçültme
-  if(PW&&a===VW&&h===VH)return;if(PW&&!drawing){fltDone();commitHist()}VW=a;VH=h;if(!PW){PW=a;PH=h;pageEl.style.width=a+'px';pageEl.style.height=h+'px';sizeCanvas(bgc,a,h);W=a;H=h;sizeCanvas(ink,W,H);sizeCanvas(tmp,W,H);sizeCanvas(obj,W,H);drawBg();return}relayout()}
+  if(PW&&a===VW&&h===VH)return;if(window.dictReady&&!drawing){fltDone();commitHist()}VW=a;VH=h;if(!PW||!window.dictReady){PW=a;PH=h;pageEl.style.width=a+'px';pageEl.style.height=h+'px';sizeCanvas(bgc,a,h);W=a;H=h;sizeCanvas(ink,W,H);sizeCanvas(tmp,W,H);sizeCanvas(obj,W,H);drawBg();return}relayout()}
 const ro=new ResizeObserver(fit);ro.observe($('wrap'));fit();
 // tabs
 function nameOf(i){const b=book(i);return b?(b.name||b.def):''}
@@ -601,8 +607,15 @@ async function saveAll(manual){
   if(had||manual)stamp();if(manual)flash('Kaydedildi');
 }
 $('savebtn').onclick=()=>saveAll(true);
-$('t-fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){flash('Tam ekran için F11 tuşuna basın','#b8504a')}};
-document.addEventListener('fullscreenchange',()=>$('t-fs').classList.toggle('on',!!document.fullscreenElement));
+// tam ekran / küçük ekran: tablette sistem çubuklarını uygulama gizler, tarayıcıda tarayıcının kendi tam ekranı kullanılır
+const inFs=()=>document.documentElement.classList.contains('appfs')||!!document.fullscreenElement;
+const fsLabel=()=>{$('fsbtn').textContent=inFs()?'Küçük ekran':'Tam ekran'};
+// Android çağırır: fs tam ekran mı, top üstte çentik için gereken boşluk (px)
+window.defterScreen=(fs,top)=>{const h=document.documentElement;h.classList.add('app');h.classList.toggle('appfs',!!fs);h.style.setProperty('--strip',fs?Math.max(24,Math.ceil(top))+'px':'0px');fsLabel()};
+$('fsbtn').onclick=async()=>{const A=window.DefterApp;if(A&&A.setFullscreen){A.setFullscreen(!inFs());return}
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){flash('Tam ekran için F11 tuşuna basın','#b8504a')}};
+document.addEventListener('fullscreenchange',fsLabel);
+if(window.DefterApp&&DefterApp.screenState){const [f,t]=DefterApp.screenState().split(',');defterScreen(f==='1',+t)}
 setInterval(()=>{if(!drawing&&!flt&&(dirty||stateDirty))saveAll(false)},1000);
 addEventListener('visibilitychange',()=>{if(document.hidden)saveAll(false)});
 addEventListener('pagehide',()=>{fltDone();if(dirty){try{const k=key(st.tab,cur());const u=isBlank()?null:{u:ink.toDataURL(),d:DPR,v:[PW,PH]};idbPut(k,u)}catch(e){}}saveState()});
@@ -1534,7 +1547,8 @@ $('architems').addEventListener('click',async e=>{const b=e.target.closest('butt
   await savePage();st.books=[...st.books.filter(x=>x.id!==id),bk];st.tab=id;stateDirty=true;saveState();renderTabs();artSync();loadPage();updArch();$('archdlg').classList.remove('open');flash('"'+(bk.name||bk.def)+'" geri getirildi')});
 
 // clock
-function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('ckhm').textContent=z(d.getHours())+':'+z(d.getMinutes());$('cks').textContent=z(d.getSeconds())}
+function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('ckhm').textContent=z(d.getHours())+':'+z(d.getMinutes());$('cks').textContent=z(d.getSeconds());$('stripc').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})+'  '+z(d.getHours())+':'+z(d.getMinutes())}
+$('stripb').textContent=$('brand').textContent;
 tick();setInterval(tick,1000);
 // start
 renderTabs();applyTool();fit();artSync();updArch();
