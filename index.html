@@ -202,7 +202,11 @@ button{font:inherit;cursor:pointer}
 .del{color:#ffaaa5!important;min-width:30px;min-height:30px}
 .td{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;background:#26324a;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:14px}.td input{width:22px!important;height:22px;min-height:0!important;accent-color:var(--acc)}.td small{display:block;opacity:.8;font-size:12px}.td.ok{opacity:.5}.td.late small{color:#ffaaa5;opacity:1}.td button{border:0;background:none;font-size:18px}
 .rc{background:#26324a;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;font-weight:700}.rc div{display:flex;justify-content:space-between;align-items:center;gap:8px}.rc button{border:0;border-radius:8px;background:none;font-weight:700}.rc audio{width:100%;height:40px;margin-top:4px}
-#recpill{top:calc(66px + var(--strip,0px));background:#b3001b}#recpill.open~#fltbar{top:calc(122px + var(--strip,0px))}
+#recpill,#lespill{top:calc(66px + var(--strip,0px));background:#b3001b}#recpill.open~#fltbar,#lespill.open~#fltbar{top:calc(122px + var(--strip,0px))}
+#lespill{max-width:min(860px,94vw)}#lespill>*{flex:none}#lesw{flex:0 1 auto!important;min-width:0;max-width:380px;overflow:hidden;white-space:nowrap;direction:rtl;text-align:left;font-weight:500}#lesw bdi{direction:ltr;unicode-bidi:isolate}
+#lesdlg .ad{width:min(820px,100%)}#lesdlg [hidden]{display:none!important}#leslive{background:#0f1620;border-radius:10px;padding:10px 12px;height:min(46vh,420px);overflow-y:auto;font-size:16px;line-height:1.5;white-space:pre-wrap;user-select:text}#leslive i{opacity:.65}#leslive b{color:var(--acc);font-weight:700;font-size:12px}
+#lesdlg textarea{font:inherit;font-size:15px;line-height:1.45;width:100%;background:#0f1620;color:#fff;border:1px solid #3a4a64;border-radius:8px;padding:8px 10px;resize:vertical;user-select:text}#lesdlg h4{margin:10px 0 4px;font-size:13px}.lrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.lrow .cbtn{flex:1 1 150px}.lrow label{flex:2 1 220px;font-size:12px;font-weight:700;color:#cfe0f0}
+#camdlg .ad{width:min(1100px,100%);display:flex;flex-direction:column}#camv{position:relative;background:#000;border-radius:12px;overflow:hidden;height:min(66vh,760px);display:flex;align-items:center;justify-content:center;color:#cfe0f0;font-size:15px;text-align:center}#camv video,#camv canvas{width:100%;height:100%;object-fit:contain}#camv [hidden],#camdlg .lrow [hidden]{display:none!important}#cammsg{position:absolute;padding:20px;max-width:520px}#camz{flex:1 1 160px;display:flex!important;align-items:center;gap:8px}#camz input{flex:1;accent-color:var(--acc)}
 /* tam ekranda en üstte ince şerit: ortası çentik ve Samsung bölünmüş ekran çizgisi için boş kalır */
 #strip{display:none;flex:none;height:var(--strip,24px);background:var(--bar);color:#fff;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
 .appfs #strip{display:flex}.appfs #brand{display:none}#strip b{font-weight:800;font-size:14px}
@@ -213,7 +217,7 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <div id="strip"><b id="stripb"></b><span id="stripc"></span></div>
-<header id="top"><div id="brand">Defter <span id="ver">V1.11</span></div><button id="foldbtn" title="Klasörler"></button><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
+<header id="top"><div id="brand">Defter <span id="ver">V1.12</span></div><button id="foldbtn" title="Klasörler"></button><nav id="tabs" role="tablist" aria-label="Defterler"></nav></header>
 <div id="main">
   <aside id="tools" aria-label="Araçlar">
     <button class="tb" id="t-undo" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Geri al</button>
@@ -227,7 +231,7 @@ button{font:inherit;cursor:pointer}
     <button class="tb" id="t-sel" title="Seç ve taşı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4M12 4h4M20 4v4M20 12v3M4 8v4M4 16v4h4"/><path d="M12 11l9 4-4 1.500-1.500 4z" fill="currentColor"/></svg>Seç</button>
     <button class="tb" id="t-shp" title="Cetvel ve şekiller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L16 7v13z"/><circle cx="17" cy="7" r="4"/></svg>Şekil</button>
     <button class="tb" id="t-text" title="Metin kutusu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>Metin</button>
-    <button class="tb" id="t-photo" title="Fotoğraf ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Fotoğraf</button>
+    <button class="tb" id="t-photo" title="Fotoğraf çek ya da ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Fotoğraf</button>
     <div class="lab">Kalınlık</div>
     <button class="tri" id="sz-up" title="Kalınlığı artır" aria-label="Kalınlığı artır"><svg viewBox="0 0 12 10"><path d="M6 1l5 8H1z" fill="currentColor"/></svg></button>
     <input type="range" id="size" min="0" max="60" value="2" aria-label="Kalınlık">
@@ -243,7 +247,7 @@ button{font:inherit;cursor:pointer}
     <div id="clock" aria-label="Saat"><span id="ckhm">--:--</span><small id="cks">--</small></div>
   </aside>
   <main id="stage">
-    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="fsbtn" class="hb">Tam ekran</button><button id="schbtn" class="hb">Ara</button><button id="planbtn" class="hb">Program</button><button id="recbtn" class="hb">Ses kaydı</button><button id="bkbtn" class="hb">Yedekle</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
+    <div id="head"><h1 id="title">Defter</h1><span id="kind"></span><button id="rename" class="hb">Ders adı ver</button><button id="addbtn" class="hb">+ Defter ekle</button><button id="artbtn" class="hb">Resim modu</button><button id="archbtn" class="hb">Arşive kaldır</button><button id="archlist" class="hb">Arşiv (0)</button><button id="delbtn" class="hb">Defteri sil</button><button id="fsbtn" class="hb">Tam ekran</button><button id="schbtn" class="hb">Ara</button><button id="planbtn" class="hb">Program</button><button id="lesbtn" class="hb">Dersi dinle</button><button id="recbtn" class="hb">Ses kaydı</button><button id="bkbtn" class="hb">Yedekle</button><button id="impbtn" class="hb">PDF ekle</button><input type="file" id="impf" accept="application/pdf,.pdf" hidden><button id="pdfbtn" class="hb">PDF yap ve paylaş</button><span id="status">Hazır</span></div>
     <div id="wrap"><div id="page"><canvas id="bgc"></canvas><canvas id="obj"></canvas><canvas id="hib"></canvas><canvas id="ink"></canvas><canvas id="hic"></canvas><canvas id="tmp"></canvas></div></div>
     <div id="nav">
       <button class="nb" id="n-first">⏮ En baş</button>
@@ -324,6 +328,13 @@ button{font:inherit;cursor:pointer}
 <div id="archdlg"><div class="ad"><div class="bph"><b>Defter arşivi</b><button id="archclose" aria-label="Kapat">×</button></div><div id="architems"></div></div></div>
 <div id="dpop" role="status" aria-live="polite"></div>
 <div id="recpill" class="pill"><span id="rect">● 00:00</span><button id="recstop">Durdur ve kaydet</button></div>
+<div id="lespill" class="pill"><span id="lest">● 00:00</span><span id="lesw"><bdi></bdi></span><button id="lesstar" title="Şu an söyleneni nota önemli olarak ekler">★ Önemli</button><button id="lesshow">Yazıyı göster</button><button id="lesstop">Bitir</button></div>
+<div id="lesdlg" class="ovl"><div class="ad"><div class="bph"><b id="lesh">Dersi dinle</b><button data-x aria-label="Kapat">×</button></div>
+<div id="les-home"><p>Ders anlatılırken konuşma Türkçe yazıya çevrilir. Bitirince ders notu kendiliğinden hazırlanır. Dinlerken yazmaya ve fotoğraf eklemeye devam edebilirsin. Ekran açık ve uygulama önde kalmalı.</p><button class="cbtn pri" id="lesgo" style="width:100%;margin-bottom:10px">● Dinlemeye başla</button><div id="leslist"></div></div>
+<div id="les-live" hidden><p id="lesst"></p><div id="leslive"></div><div class="lrow"><button class="cbtn" id="lesstar2">★ Şu an söylenen önemli</button><button class="cbtn pri" id="lesstop2">Bitir ve nota çevir</button></div></div>
+<div id="les-note" hidden><h4>Ders notu</h4><textarea id="lesn" rows="11"></textarea><label class="ck"><input type="checkbox" id="lesfc" checked> Konuşmanın tamamını da ekle</label><textarea id="lesf" rows="6"></textarea><div class="lrow"><label>Hangi deftere?<select id="lesb"></select></label><button class="cbtn" id="lesmore">Dinlemeye devam et</button><button class="cbtn pri" id="lesput">Deftere koy</button></div></div></div></div>
+<div id="camdlg" class="ovl"><div class="ad"><div class="bph"><b>Fotoğraf çek</b><button data-x aria-label="Kapat">×</button></div><div id="camv"><video id="camvid" autoplay playsinline muted></video><canvas id="camcv" hidden></canvas><span id="cammsg"></span></div>
+<div class="lrow"><span id="camz" hidden>Yakınlaştır<input type="range" id="camzr" min="1" max="4" step="0.1" value="1" aria-label="Yakınlaştır"></span><button class="cbtn" id="camgal">Galeriden seç</button><button class="cbtn" id="camflip">Ön / arka kamera</button><button class="cbtn pri" id="camshot">● Çek</button><button class="cbtn" id="camre" hidden>Yeniden çek</button><button class="cbtn pri" id="camok" hidden>Sayfaya koy</button></div></div></div>
 <div id="recdlg" class="ovl"><div class="ad"><div class="bph"><b>Ses kaydı</b><button data-x aria-label="Kapat">×</button></div><p id="recinfo"></p><button class="cbtn pri" id="recgo" style="width:100%;margin-bottom:10px">● Kayda başla</button><div id="reclist"></div></div></div>
 <div id="folddlg" class="ovl"><div class="ad"><div class="bph"><b>Klasörler</b><button data-x aria-label="Kapat">×</button></div><div id="foldlist"></div><div class="foa"><input id="foldn" placeholder="Yeni klasör adı" maxlength="40" autocomplete="off"><button id="foldadd" class="cbtn pri">Klasör ekle</button></div></div></div>
 <div id="schdlg" class="ovl"><div class="ad"><div class="bph"><b>Defterlerde ara</b><button data-x aria-label="Kapat">×</button></div><input type="search" id="schq" placeholder="Aranacak kelime" autocomplete="off"><p id="schinfo"></p><button id="schhw" class="cbtn pri">El yazısında da ara (ilk seferde yaklaşık 20 MB indirilir)</button><div id="schlist"></div></div></div>
@@ -770,7 +781,7 @@ $('delbtn').onclick=()=>{if(activeBooks().length<=1){flash('Son defter silinemez
 function wipeKeys(id){delete st.marks[id];delete st.pages[id];pdfDocs.delete(id);
   for(const k of [...mem.keys()])if(k.startsWith(id+'-'))mem.delete(k);for(const k of [...hwIdx.keys()])if(k.startsWith(id+'-'))hwIdx.delete(k);
   if(!db)for(let p=0;p<PAGES;p++)try{localStorage.removeItem('defter-p-'+key(id,p))}catch(e){}
-  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('im-'+id+'-','im-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('rec-'+id+'-','rec-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('st-'+id+'-','st-'+id+'-\uffff'));for(const q of ['px-','bad-','hw-'])t.objectStore('pages').delete(IDBKeyRange.bound(q+id+'-',q+id+'-\uffff'));t.objectStore('pages').delete('tx-'+id);t.objectStore('pages').delete('pdf-'+id)}catch(e){}}}
+  if(db){try{const t=db.transaction('pages','readwrite');t.objectStore('pages').delete(IDBKeyRange.bound(id+'-',id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('bg-'+id+'-','bg-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('im-'+id+'-','im-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('rec-'+id+'-','rec-'+id+'-\uffff'));t.objectStore('pages').delete(IDBKeyRange.bound('st-'+id+'-','st-'+id+'-\uffff'));for(const q of ['px-','bad-','hw-','les-'])t.objectStore('pages').delete(IDBKeyRange.bound(q+id+'-',q+id+'-\uffff'));t.objectStore('pages').delete('tx-'+id);t.objectStore('pages').delete('pdf-'+id)}catch(e){}}}
 function wipeBook(id){st.books=st.books.filter(b=>b.id!==id);wipeKeys(id)}
 async function delBook(id){const i=st.books.findIndex(b=>b.id===id);if(i<0||activeBooks().length<=1)return;
   if(flt)fltHide();dirty=false;st.books.splice(i,1);wipeKeys(id);
@@ -1876,18 +1887,19 @@ function needPage(){if(loading)return false;if(!db){flash('Bu tarayıcıda depol
 async function putNew(o){await ensureImgs([o]);if(dirty)savePage();pushUndo();st.tool='sel';stateDirty=true;applyTool();fltStart(null,[o],[o.x,o.y,o.w,o.h],true)}
 $('t-sel').onclick=()=>{dictSet(false);setTool('sel')};
 // ===== fotoğraf =====
-$('t-photo').onclick=()=>{if(!needPage())return;$('phf').value='';$('phf').click()};
+$('t-photo').onclick=()=>{if(needPage())camOpen()};
+$('camgal').onclick=()=>{$('camdlg').classList.remove('open');$('phf').value='';$('phf').click()};
+function putPic(s,cw,ch){const k=Math.min(VW/view.z*.6/cw,VH/view.z*.7/ch,1),w=cw*k,h=ch*k,[cx,cy]=viewMid();return putNew({t:'img',i:Date.now().toString(36)+Math.random().toString(36).slice(2,8),s,x:cx-w/2,y:cy-h/2,w,h,r:0})}
 $('phf').addEventListener('change',async()=>{const f=$('phf').files[0];if(!f)return;const u=URL.createObjectURL(f);
   try{const im=await loadImg(u).catch(()=>{throw new Error('bu dosya bir fotoğraf olarak açılamadı')});const s=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const g=c.getContext('2d');
     g.drawImage(im,0,0,c.width,c.height);let src=null;if(/png|webp|gif|svg/.test(f.type)){src=c.toDataURL('image/png');if(src.length>3e6)src=null}
     if(!src){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);src=c.toDataURL('image/jpeg',.86)}
-    const k=Math.min(VW/view.z*.6/c.width,VH/view.z*.7/c.height,1),w=c.width*k,h=c.height*k,[cx,cy]=viewMid();
-    await putNew({t:'img',i:Date.now().toString(36)+Math.random().toString(36).slice(2,8),s:src,x:cx-w/2,y:cy-h/2,w,h,r:0})}
+    await putPic(src,c.width,c.height)}
   catch(e){flash('Fotoğraf eklenemedi: '+(e.message||e),'#b8504a')}finally{URL.revokeObjectURL(u)}});
 // ===== metin kutusu =====
 let txtEd=null;
 function txtOpen(o){txtEd=o||null;$('txti').value=o?o.txt:'';$('txts').value=o?Math.round(o.fs*((o.r||0)%2?flt.h:flt.w)/o.nw):st.tfs||24;$('txtsv').textContent=$('txts').value;$('txtc').value=o?o.col:st.pen;$('txtok').textContent=o?'Değiştir':'Sayfaya koy';$('txtdlg').classList.add('open');setTimeout(()=>$('txti').focus(),30)}
-function txtMake(txt,fs,col){const c=document.createElement('canvas').getContext('2d');c.font=OFONT.replace('{}',fs);const max=Math.max(120,Math.min(PW,VW/view.f)*.75),lines=[];
+function txtMake(txt,fs,col,max=Math.max(120,Math.min(PW,VW/view.f)*.75)){const c=document.createElement('canvas').getContext('2d');c.font=OFONT.replace('{}',fs);const lines=[];
   for(const row of txt.split('\n')){let l='';for(let w of row.split(/(\s+)/)){if(c.measureText(l+w).width<=max){l+=w;continue}if(l.trim()){lines.push(l.trimEnd());l='';w=w.trimStart()}while(c.measureText(w).width>max){let n=w.length;while(n>1&&c.measureText(w.slice(0,n)).width>max)n--;lines.push(w.slice(0,n));w=w.slice(n)}l=w}lines.push(l)}
   const nw=Math.ceil(Math.max(...lines.map(l=>c.measureText(l).width)))+8;return {t:'txt',txt,fs,col,lines,nw,w:nw,h:Math.ceil(lines.length*fs*1.3),r:0}}
 $('t-text').onclick=()=>{if(needPage()){fltDone();txtOpen()}};
@@ -1961,7 +1973,7 @@ $('pgtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('pglist').addEventListener('click',e=>{const b=e.target.closest('.pgi');if(b){const p=+b.dataset.p;pgClose();goPage(p)}});
 // ===== yedekle / geri yükle =====
 // Dosya satır satır JSON: başlık, her kayıt bir satır, en sonda {"end":kayıt sayısı}. Son satır yoksa dosya eksiktir.
-const KRE=/^(bg-|pdf-|im-|rec-|px-)?(\d+)((?:-\d+){0,2})$/;
+const KRE=/^(bg-|pdf-|im-|rec-|px-|les-)?(\d+)((?:-\d+){0,2})$/;
 const busyShow=t=>{$('busy').classList.toggle('open',!!t);if(t)$('busyt').textContent=t};
 const allKeys=()=>new Promise((res,rej)=>{const q=db.transaction('pages').objectStore('pages').getAllKeys();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const b64Of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).slice(String(r.result).indexOf(',')+1));r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
@@ -1991,6 +2003,7 @@ const okImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp)[;,]/.test(s),o
 const unB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 function cleanRow(pre,row){if(pre==='pdf-')return unB64(row.b);const v=row.v;
   if(pre==='rec-')return v&&row.b&&/^audio\/[\w-]+$/.test(v.m)?{m:v.m,at:+v.at||0,dur:+v.dur||0,b:unB64(row.b)}:null;
+  if(pre==='les-')return v&&Array.isArray(v.seg)?{at:+v.at||0,dur:+v.dur||0,seg:v.seg.filter(q=>Array.isArray(q)&&typeof q[1]==='string').map(q=>[+q[0]||0,q[1],q[2]?1:0]),n:typeof v.n==='string'?v.n:undefined,f:typeof v.f==='string'?v.f:undefined}:null;
   if(pre==='px-')return v&&row.b&&v.m==='image/png'?{m:v.m,b:unB64(row.b)}:null;
   if(!pre&&row.b){const n={v:okV(v.v),d:+v.d||2,vo:1,m:v.m,b:unB64(row.b)};try{return decOps(n).length?n:null}catch(e){return null}}
   if(!pre&&v&&v.vo){const n={v:okV(v.v),d:+v.d||2,vo:1,m:v.m,b:new ArrayBuffer(0)};try{return decOps(n).length?n:null}catch(e){return null}}
@@ -2023,7 +2036,7 @@ let rec=null,recUrls=[];
 const recPage=()=>'rec-'+key(st.tab,cur())+'-';
 async function recBadge(){const k=recPage();let n=0;if(db)n=(await keysOf(k).catch(()=>[])).length;if(k===recPage())$('recbtn').textContent=n?'Ses ('+n+')':'Ses kaydı'}
 async function recStore(R,last){if(!R.parts.length)return true;const b=await new Blob(R.parts,{type:R.m}).arrayBuffer();if(R.end&&!last)return true;return idbPut(R.k,{m:R.m,at:R.at,dur:R.dur(),b})}
-async function recStart(){if(rec)return;if(!db){flash('Depolama kapalı, kayıt yapılamıyor','#b8504a');return}let s;const k=recPage()+Date.now();
+async function recStart(){if(rec)return;if(les){flash('Ders dinlenirken ses kaydı yapılamaz, mikrofon tek işte kullanılabilir','#b8504a');return}if(!db){flash('Depolama kapalı, kayıt yapılamıyor','#b8504a');return}let s;const k=recPage()+Date.now();
   if(!navigator.mediaDevices||!window.MediaRecorder){flash('Bu cihaz ses kaydını desteklemiyor','#b8504a');return}
   rec={wait:true};try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){rec=null;flash(e.name==='NotFoundError'?'Mikrofon bulunamadı':'Mikrofon izni verilmedi. Tablet ayarlarından Defter için mikrofona izin verin','#b8504a');return}
   try{const m=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||'',r=new MediaRecorder(s,{mimeType:m||undefined,audioBitsPerSecond:32000}),t0=Date.now();
@@ -2097,7 +2110,7 @@ $('wk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 $('wk-r').onchange=e=>{st.plan.rem=e.target.checked;planSave(e.target.checked)};
 planSync();
 // ===== otomatik günlük yedek (yalnız tablet uygulamasında) =====
-async function autoBackup(){if(!APP||!APP.endAuto||st.noAuto||bkBusy||rec||flt||drawing||penNear()||document.hidden||$('busy').classList.contains('open'))return;
+async function autoBackup(){if(!APP||!APP.endAuto||st.noAuto||bkBusy||rec||les||flt||drawing||penNear()||document.hidden||$('busy').classList.contains('open'))return;
   if(Date.now()-(st.lastAuto||0)<20*36e5||(st.lastAuto&&st.saved<=st.lastAuto))return;const t0=Date.now();
   if(await backup(true)){st.lastAuto=t0;saveState();if(Date.now()-(st.lastBk||0)>7*864e5&&Date.now()-(st.lastAsk||0)>7*864e5&&!document.querySelector('.ovl.open')){st.lastAsk=Date.now();saveState();bkOpen()}}}
 setTimeout(()=>{autoBackup();setInterval(autoBackup,60000)},20000);
@@ -2182,6 +2195,95 @@ $('foldlist').addEventListener('click',async e=>{const b=e.target.closest('butto
   else if(D.r){foldRen=+D.r;$('foldn').value=foldOf(foldRen).n;$('foldadd').textContent='Kaydet';$('foldn').focus()}
   else if(D.d)sure(b,()=>{const id=+D.d;for(const x of st.books)if(x.f===id)delete x.f;st.folders=st.folders.filter(f=>f.id!==id);if(st.fold===id)st.fold=null;foldSave();flash('Klasör silindi, içindeki defterler duruyor')});
   else{const id=D.f===''?null:+D.f,L=activeBooks().filter(x=>id==null||x.f===id);if(!L.length){foldEd=id;foldRender();flash('Bu klasör boş. İçine koyacağın defterleri seç','#1565c0');return}st.fold=id;stateDirty=true;$('folddlg').classList.remove('open');if(L.some(x=>x.id===st.tab))renderTabs();else goTab(L[0].id)}});
+// ===== canlı kamera =====
+let cam=null,camFace='environment';
+const camUi=shot=>{$('camvid').hidden=shot;$('camcv').hidden=!shot;for(const i of ['camgal','camflip','camshot'])$(i).hidden=shot;$('camre').hidden=$('camok').hidden=!shot;$('camz').hidden=shot||!cam||!cam.t};
+function camStop(){const c=cam;cam=null;if(c&&c.s)for(const t of c.s.getTracks())t.stop();$('camvid').srcObject=null}
+async function camStart(){camStop();const c=cam={};camUi(false);$('camshot').disabled=true;const msg=t=>$('cammsg').textContent=t;msg('Kamera açılıyor…');
+  try{if(!navigator.mediaDevices)throw {name:'NotFoundError'};const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:camFace},width:{ideal:2560},height:{ideal:1440}}});if(cam!==c){for(const t of s.getTracks())t.stop();return}
+    c.s=s;c.t=s.getVideoTracks()[0];const v=$('camvid');v.srcObject=s;await v.play().catch(()=>{});if(cam!==c)return;
+    const z=c.t.getCapabilities&&c.t.getCapabilities().zoom;c.hw=!!(z&&z.max>1.05);const r=$('camzr');r.min=c.hw?Math.max(.5,z.min):1;r.max=c.hw?Math.min(10,z.max):4;r.value=1;v.style.transform='';msg('');$('camshot').disabled=false;camUi(false)}
+  catch(e){if(cam!==c)return;msg(e.name==='NotFoundError'?'Bu cihazda kamera bulunamadı. Galeriden fotoğraf seçebilirsin.':e.name==='NotReadableError'?'Kamera başka bir uygulamada açık. Onu kapatıp yeniden dene.':'Kamera izni verilmedi. Tablet ayarlarından Defter için kameraya izin ver ya da galeriden seç.')}}
+function camOpen(){$('camdlg').classList.add('open');camStart()}
+new MutationObserver(()=>{if(!$('camdlg').classList.contains('open'))camStop()}).observe($('camdlg'),{attributes:true,attributeFilter:['class']});
+addEventListener('visibilitychange',()=>{if(!$('camdlg').classList.contains('open')||!$('camcv').hidden)return;if(document.hidden){if(cam&&cam.s)camStop()}else if(!cam)camStart()});
+$('camzr').oninput=()=>{if(!cam||!cam.t)return;const z=+$('camzr').value;if(cam.hw)cam.t.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{});else $('camvid').style.transform=z>1?'scale('+z+')':''};
+$('camflip').onclick=()=>{camFace=camFace==='user'?'environment':'user';camStart()};
+$('camshot').onclick=()=>{const v=$('camvid');if(!cam||!v.videoWidth)return;const z=cam.hw?1:+$('camzr').value,sw=v.videoWidth/z,sh=v.videoHeight/z,s=Math.min(1,2000/Math.max(sw,sh)),c=$('camcv');c.width=Math.round(sw*s);c.height=Math.round(sh*s);c.getContext('2d').drawImage(v,(v.videoWidth-sw)/2,(v.videoHeight-sh)/2,sw,sh,0,0,c.width,c.height);camUi(true);camStop()};
+$('camre').onclick=camStart;
+$('camok').onclick=async()=>{const c=$('camcv'),s=c.toDataURL('image/jpeg',.88);$('camdlg').classList.remove('open');try{await putPic(s,c.width,c.height)}catch(e){flash('Fotoğraf eklenemedi: '+(e.message||e),'#b8504a')}};
+// ===== dersi dinle: 'les-defter-sayfa-zaman' anahtarında {at,dur,seg:[[saniye,söz,önemli]],n düzenlenmiş not,f düzenlenmiş tam yazı} =====
+let les=null,lesNote=null;
+const lesSec=()=>les.base+(Date.now()-les.t0)/1000;
+function lesView(v){for(const n of ['home','live','note'])$('les-'+n).hidden=n!==v;$('lesh').textContent=v==='note'?'Ders notu · '+new Date(lesNote.v.at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})+' · '+mmss(lesNote.v.dur):'Dersi dinle';$('lesdlg').classList.add('open')}
+async function lesHome(err){lesView('home');const ks=db?(await allKeys()).filter(k=>typeof k==='string'&&k.startsWith('les-')).sort((a,b)=>b.split('-')[3]-a.split('-')[3]):[];$('leslist').innerHTML=(err?'<p style="color:#ffaaa5;font-weight:700">'+esc(err)+'</p>':'')+(ks.length?'<h4>Dinlenen dersler</h4>':'');
+  for(const k of ks){const v=await idbGet(k);if(!v)continue;const d=document.createElement('div');d.className='rc';d.innerHTML='<div><button class="go"></button><button class="del">Sil</button></div>';d.querySelector('.go').textContent=new Date(v.at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})+' · '+mmss(v.dur)+' · '+nameOf(+k.split('-')[1]);
+    d.querySelector('.go').onclick=()=>lesOpen(k,v);d.querySelector('.del').onclick=e=>sure(e.target,async()=>{await idbPut(k,null);d.remove()});$('leslist').appendChild(d)}}
+$('lesbtn').onclick=()=>{if(les){lesView('live');lesDraw(true)}else lesHome()};
+function lesStart(k,v){if(les)return;if(!db){flash('Depolama kapalı, ders dinlenemiyor','#b8504a');return}if(!APP||!APP.listenStart){flash('Ders dinleme yalnızca tablet uygulamasında çalışır','#b8504a');return}if(rec){flash('Önce ses kaydını durdur','#b8504a');return}
+  const at=Date.now();les={k:k||'les-'+key(st.tab,cur())+'-'+at,at:v?v.at:at,base:v?v.dur:0,t0:at,seg:v?v.seg.slice():[],live:'',star:false,saved:at,st:'Hazırlanıyor…',err:'',dirty:true};
+  les.t=setInterval(lesTick,500);$('lespill').classList.add('open');$('lesbtn').classList.add('on');lesView('live');lesTick();if(APP.keepScreen)APP.keepScreen(true);APP.listenStart()}
+$('lesgo').onclick=()=>lesStart();
+const lesSave=()=>{const L=les;L.saved=Date.now();return L.seg.length?idbPut(L.k,{at:L.at,dur:Math.round(lesSec()),seg:L.seg}):Promise.resolve(true)};
+// Kalem yazarken ekrana ve depoya dokunulmaz, yazı kalem kalkınca tazelenir
+function lesTick(){if(!les||drawing||penNear())return;$('lest').textContent='● '+mmss(lesSec());if(les.dirty)lesDraw();if(les.seg.length&&les.sv&&Date.now()-les.saved>10000){les.sv=false;lesSave()}}
+function lesDraw(force){les.dirty=false;const t=(les.seg.slice(-3).map(q=>q[1]).join(' ')+' '+les.live).trim();$('lesw').firstChild.textContent=t.slice(-160)||les.st;
+  if($('les-live').hidden||!$('lesdlg').classList.contains('open'))return;$('lesst').textContent=les.st;const b=$('leslive'),end=force||b.scrollHeight-b.scrollTop-b.clientHeight<60;
+  b.innerHTML=les.seg.map(q=>`<b>${q[2]?'★ ':''}${mmss(q[0])}</b> ${esc(q[1])}`).join('\n')+(les.live?(les.seg.length?'\n':'')+'<i>'+esc(les.live)+'</i>':'');if(end)b.scrollTop=b.scrollHeight}
+window.defterHear=(kind,data)=>{if(!les){if(kind==='listen'&&APP&&APP.listenStop)APP.listenStop();return}const L=les;
+  if(kind==='download')L.st='Türkçe konuşma paketi indiriliyor, yalnızca ilk seferde: %'+data;
+  else if(kind==='listen'){if(!L.on){L.on=true;L.t0=Date.now()}L.st=data==='cihaz'?'Dinleniyor. Konuşma tabletin içinde yazıya çevriliyor.':'Dinleniyor. Tabletin kendi konuşma tanıması kullanılıyor, internet gerekebilir.'}
+  else if(kind==='partial'){if(!L.live)L.from=lesSec();L.live=data}
+  else if(kind==='final'){const t=data.replace(/\s+/g,' ').trim();if(t){L.seg.push([Math.round(L.live?L.from:lesSec()),t,L.star?1:0]);L.star=false;L.sv=true}L.live=''}
+  else if(kind==='error'){L.err=data;L.st=data}
+  else if(kind==='end'){lesDone();return}L.dirty=true};
+function lesStar(){if(!les)return;const L=les,q=L.seg[L.seg.length-1];if(L.live)L.star=true;else if(q)q[2]=1;else L.star=true;L.sv=L.dirty=true;flash('Önemli olarak işaretlendi')}
+$('lesstar').onclick=$('lesstar2').onclick=lesStar;$('lesshow').onclick=()=>{lesView('live');lesDraw(true)};
+// "end" gelmezse de beklemede kalmasın
+function lesStop(){if(!les||les.end)return;const L=les;L.end=true;L.st='Son cümle yazılıyor…';L.dirty=true;APP.listenStop();setTimeout(()=>{if(les===L)lesDone()},7000)}
+$('lesstop').onclick=$('lesstop2').onclick=lesStop;
+async function lesDone(){const L=les;if(L.live)L.seg.push([Math.round(L.from||0),L.live,L.star?1:0]);const dur=Math.round(lesSec());clearInterval(L.t);const ok=await lesSave();les=null;$('lespill').classList.remove('open');$('lesbtn').classList.remove('on');if(APP.keepScreen)APP.keepScreen(false);
+  if(L.err)flash(L.err,'#b8504a');else if(!L.seg.length)flash('Konuşma duyulmadı','#b8504a');else if(!ok)flash('Kaydedilemedi: depolama alanı yetersiz','#b8504a');
+  if(!L.seg.length){lesHome(L.err);return}
+  lesOpen(L.k,{at:L.at,dur,seg:L.seg})}
+addEventListener('visibilitychange',()=>{if(document.hidden&&les&&les.seg.length)lesSave()});
+// ----- konuşmadan ders notu: cihazda, kurallarla; yapay zekâ özeti değildir -----
+const LSTOP=new Set('acaba ama ancak artik asla aslinda ayrica bana bazen bazi belki ben beni benim beri bile bilgi bir biraz bircok biri birkac birsey biz bize bizi bizim boyle boylece bunda bundan bunlar bunlari bunlarin bunu bunun burada buraya butun cok cunku daha dahi degil demek dersek diger diye dolayi eder ederiz edilir edilen eger elbette falan fakat gayet gelen gelir gelin gibi gore hala hangi hani hatta hem henuz hep hepsi her herhangi herkes hic icin icinde ile ilgili ise iste iyi kadar kendi kendine kez kim kimse mesela misin musun nasil neden nerede nereye niye olan olanlar olarak oldu oldugu oldugunu olduk olmak olmasi olmaz olsa olsun olur oluyor onlar onlari onlarin onu onun orada oysa oyle pek peki rahat sadece sanki sekilde sey seyi seyler simdi sizin size sizi soyle sonra tabii tamam tane tarafindan tum uzere var vardir varsa veya yani yapar yapilan yapilir yapiyor yapmak yine yok yoksa zaten zaman bugun arkadaslar cocuklar evet hayir hocam bakin bakalim soru sorular konu ders dersin dersimiz diyelim diyoruz dedik dedigimiz soyledik goruyoruz gorduk anlatacagim gecelim devam ediyoruz edelim ornek ornegin onemli dikkat unutmayin'.split(' '));
+const LHW=/\bodev|\bsinav|\byazili(da|ya|dan| olacak| var)|\bquiz|\bteslim|\bfinal(de|e| sinav)|\bvize(de|ye| sinav)|\bhaftaya\b.*(getir|hazirla|calis|coz|oku)/,LDEF=/\b(denir|denmektedir|denilir|denilmektedir|adi verilir|adini veriyoruz|tanimi|tanimlanir|tanimliyoruz|demektir|anlamina gelir|ifade eder|adlandirilir|adlandiriyoruz)\b|\b(buna|bunlara|ona|suna) .{1,40} (diyoruz|deriz)\b/,LIMP=/\bonemli|\bunutma|\bdikkat|\bmutlaka|\bkesinlikle|\bozetle|\bsonuc olarak|\ben temel|\bkural|\bnot (alin|edin)|\balti(ni|na) ciz|\baklinizda|\bcikabilir|\bformul|\bezberle/;
+const tidy=t=>{t=t.replace(/\s+/g,' ').trim();t=t.charAt(0).toLocaleUpperCase('tr')+t.slice(1);return /[.!?…:]$/.test(t)?t:t+'.'};
+const lesWords=t=>t.match(/[\p{L}\d]+/gu)||[];
+function lesMake(seg){const S=[];for(const [at,t,star] of seg)for(const q of t.split(/(?<=[.!?…])\s+(?=[\p{Lu}\d"“])/u)){const n=norm(q);if(q.trim())S.push({at,t:tidy(q),n,w:lesWords(q).length,star})}
+  // sık geçen kökler: Türkçe ekleri ayırmak için sözcüğün ilk 5 harfi
+  const F=new Map();for(const s of S){s.r=[];for(const w of lesWords(s.t)){const n=norm(w);if(n.length<4||/\d/.test(n)||LSTOP.has(n))continue;const r=n.slice(0,5);let f=F.get(r);if(!f)F.set(r,f={n:0,w:new Map()});f.n++;const lw=w.toLocaleLowerCase('tr');f.w.set(lw,(f.w.get(lw)||0)+1);s.r.push(r)}}
+  const keys=[...F.values()].filter(f=>f.n>=3).sort((a,b)=>b.n-a.n).slice(0,8).map(f=>[...f.w].sort((a,b)=>a[0].length-b[0].length||b[1]-a[1])[0][0]);
+  const seen=new Set(),take=f=>S.filter(s=>{if(s.w<3||seen.has(s.n)||!f(s))return false;seen.add(s.n);return true}),hw=take(s=>LHW.test(s.n)),def=take(s=>LDEF.test(s.n)&&s.w>3),room=Math.max(5,Math.min(15,Math.round(S.length*.15)));
+  const must=S.filter(s=>!seen.has(s.n)&&(s.star||s.w>3&&LIMP.test(s.n))),ms=new Set(must),rest=S.filter(s=>!ms.has(s)&&!seen.has(s.n)&&s.w>5).map(s=>({s,p:[...new Set(s.r)].reduce((a,r)=>a+(F.get(r).n>1?F.get(r).n:0),0)/Math.pow(s.w,.6)})).filter(q=>q.p>0).sort((a,b)=>b.p-a.p).slice(0,Math.max(0,room-must.length)).map(q=>q.s),pick=new Set([...must,...rest]);
+  const imp=S.filter(s=>pick.has(s)&&!seen.has(s.n)&&seen.add(s.n)),out=[],add=(h,L)=>{if(L.length)out.push(h+'\n'+L.map(s=>'• '+(s.star?'★ ':'')+s.t).join('\n'))};
+  if(keys.length)out.push('ANAHTAR KELİMELER\n'+keys.join(', '));add('ÖDEV VE SINAV',hw);add('TANIMLAR',def);add('ÖNEMLİ NOKTALAR',imp);
+  const P=[];let p=null;for(const [at,t] of seg){if(!p||p.n>=70||at-p.last>45)P.push(p={at,L:[],n:0});p.L.push(tidy(t));p.n+=lesWords(t).length;p.last=at}
+  return {n:out.join('\n\n'),f:P.map(q=>'['+mmss(q.at)+'] '+q.L.join(' ')).join('\n\n')}}
+function lesOpen(k,v){lesNote={k,v};const m=lesMake(v.seg);$('lesn').value=v.n??m.n;$('lesf').value=v.f??m.f;$('lesf').hidden=!$('lesfc').checked;
+  const L=activeBooks().filter(b=>!b.pdf),d=L.some(b=>b.id===st.tab)?st.tab:L.some(b=>b.id===st.lesB)?st.lesB:L.length?L[0].id:null;$('lesb').innerHTML=L.map(b=>`<option value="${b.id}"${b.id===d?' selected':''}>${esc(nameOf(b.id))}</option>`).join('');$('lesput').disabled=!L.length;lesView('note')}
+$('lesfc').onchange=()=>$('lesf').hidden=!$('lesfc').checked;
+const lesEd=()=>{const v=lesNote.v;v.n=$('lesn').value;v.f=$('lesf').value;return idbPut(lesNote.k,v)};let lesEt=0;
+for(const i of ['lesn','lesf'])$(i).oninput=()=>{clearTimeout(lesEt);lesEt=setTimeout(lesEd,800)};
+$('lesmore').onclick=()=>{const {k,v}=lesNote;clearTimeout(lesEt);lesStart(k,{...v,n:undefined,f:undefined})};
+// notu metin kutuları olarak sayfalara dizer; satır aralığı 22, çizgili defterin çizgisine oturur
+function lesPages(title,text,W,H,dark){const fs=17,g=22,x0=64,y0=66,bot=H-34,cols=W>1100?2:1,gap=40,cw=(W-x0-30-gap*(cols-1))/cols,col=dark?'#ffffff':'#1d2633',hc=dark?'#ffd98a':'#1457a8',pages=[];let c=cols,y=0,P=null;
+  const next=()=>{if(++c>=cols){pages.push(P=[]);c=0;const t=txtMake(title+(pages.length>1?' ('+pages.length+')':''),fs,dark?'#ffd98a':'#b3001b',W-x0-60);P.push({...t,x:x0,y:36,h:t.lines.length*fs*1.3})}y=y0};next();
+  for(const row of text.split('\n')){if(!row.trim()){if(y>y0)y+=g;continue}const head=!row.startsWith('•')&&row.length<60&&/\p{Lu}{3}/u.test(row)&&row===row.toLocaleUpperCase('tr'),t=txtMake(row.trimEnd(),fs,head?hc:col,cw);
+    if(head&&y+g*3>bot)next();let L=t.lines;while(L.length){const n=Math.floor((bot-y)/g);if(n<1){next();continue}const q=L.slice(0,n);L=L.slice(n);P.push({...t,txt:q.join(' '),lines:q,x:x0+c*(cw+gap),y,h:q.length*fs*1.3});y+=q.length*g}}
+  return pages}
+async function lesPut(){const id=+$('lesb').value,b=book(id);if(!b||b.pdf)return;const full=$('lesfc').checked&&$('lesf').value.trim(),text=$('lesn').value.trim()+(full?'\n\nKONUŞMANIN TAMAMI\n'+full:'');if(!text.trim()){flash('Not boş','#b8504a');return}
+  clearTimeout(lesEt);busyShow('Deftere yazılıyor…');try{await lesEd();await document.fonts.load(OFONT.replace('{}',20)).catch(()=>{});await savePage();await svQ;
+    const v=lesNote.v,[W,H]=dimsOf(b,null,null,[]),pg=lesPages('Ders notu · '+nameOf(id)+' · '+new Date(v.at).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'})+' · '+mmss(v.dur),text,W,H,btype(b)==='t'),used=await usedPages(id);
+    let p=st.pages[id]||0;for(let i=0;i<pg.length;i++)if(used.has(p+i)){p+=i+1;i=-1}if(p+pg.length>9999)throw new Error('defterde yer kalmadı');
+    if(p+pg.length>maxP(id))b.np=Math.min(9999,Math.ceil((p+pg.length)/100)*100);
+    for(let i=0;i<pg.length;i++){const k='im-'+key(id,p+i);txtIdx.delete(k);if(!await idbPut(k,{v:[W,H],a:pg[i]}))throw new Error('depolama alanı yetersiz')}
+    $('lesdlg').classList.remove('open');st.lesB=id;view.z=view.f;st.tab=id;st.pages[id]=p;boardPen();artSync();saveState();renderTabs();applyTool();await loadPage();
+    flash('Ders notu '+(pg.length>1?(p+1)+'–'+(p+pg.length)+'. sayfalara':(p+1)+'. sayfaya')+' kondu')}
+  catch(e){flash('Not konamadı: '+(e.message||e),'#b8504a')}finally{busyShow()}}
+$('lesput').onclick=lesPut;
 renderTabs();
 var dictReady=true;
 }

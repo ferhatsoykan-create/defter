@@ -53,8 +53,9 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String START_URL = "https://appassets.androidplatform.net/assets/index.html";
     private static final int PICK_FILE = 1;
-    private static final int ASK_MIC = 2;
+    private static final int ASK_WEB = 2;
     private static final int ASK_NOTIFY = 3;
+    private static final int ASK_LISTEN = 4;
     private static final int KEEP_AUTO = 3;
 
     private WebView web;
@@ -64,7 +65,8 @@ public class MainActivity extends Activity {
     private volatile float topDp;
     private ValueCallback<Uri[]> fileCallback;
     private File cameraFile;
-    private PermissionRequest micRequest;
+    private PermissionRequest webRequest;
+    private final LessonListener lesson = new LessonListener(this, this::hear);
 
     // Sayfadaki blob indirmelerini (PDF dışa aktarma) uygulamaya yönlendirir.
     private static final String BRIDGE_JS =
@@ -151,24 +153,23 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
-            // Ses kaydı: yalnızca uygulamanın kendi sayfasına, yalnızca mikrofon.
+            // Ses kaydı ve kamera: yalnızca uygulamanın kendi sayfasına, yalnızca bu ikisi.
             @Override
             public void onPermissionRequest(final PermissionRequest req) {
-                boolean mic = false;
-                for (String r : req.getResources()) mic |= PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r);
-                if (!mic || !"appassets.androidplatform.net".equals(req.getOrigin().getHost())) { req.deny(); return; }
-                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                    req.grant(new String[]{ PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+                String[] perms = permsFor(req);
+                if (perms == null || !"appassets.androidplatform.net".equals(req.getOrigin().getHost())) { req.deny(); return; }
+                if (allGranted(perms)) {
+                    req.grant(req.getResources());
                 } else {
-                    if (micRequest != null) micRequest.deny();
-                    micRequest = req;
-                    requestPermissions(new String[]{ Manifest.permission.RECORD_AUDIO }, ASK_MIC);
+                    if (webRequest != null) webRequest.deny();
+                    webRequest = req;
+                    requestPermissions(perms, ASK_WEB);
                 }
             }
 
             @Override
             public void onPermissionRequestCanceled(PermissionRequest req) {
-                if (micRequest == req) micRequest = null;
+                if (webRequest == req) webRequest = null;
             }
 
             @Override
@@ -183,7 +184,9 @@ public class MainActivity extends Activity {
                 i.setType(t);
                 Intent chooser = Intent.createChooser(i, "Dosya seç");
                 cameraFile = null;
-                if (t.startsWith("image/") && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+                // Kamera izni bildirildiği için izin verilmeden dış kamera açılamaz.
+                if (t.startsWith("image/") && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+                    && allGranted(new String[]{ Manifest.permission.CAMERA })) {
                     try {
                         chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{ cameraIntent() });
                     } catch (Exception e) {
@@ -206,12 +209,39 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
-        if (code == ASK_MIC && micRequest != null) {
-            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED)
-                micRequest.grant(new String[]{ PermissionRequest.RESOURCE_AUDIO_CAPTURE });
-            else micRequest.deny();
-            micRequest = null;
+        if (code == ASK_WEB && webRequest != null) {
+            if (allGranted(perms) && perms.length > 0) webRequest.grant(webRequest.getResources());
+            else webRequest.deny();
+            webRequest = null;
         }
+        if (code == ASK_LISTEN) {
+            if (allGranted(new String[]{ Manifest.permission.RECORD_AUDIO })) lesson.start();
+            else {
+                hear("error", "Mikrofon izni verilmedi. Tablet ayarlarından Defter için mikrofona izin verin");
+                hear("end", "");
+            }
+        }
+    }
+
+    /** Sayfanın istediği kaynakların Android izinleri; mikrofon ve kamera dışında bir şey istenirse null. */
+    private static String[] permsFor(PermissionRequest req) {
+        String[] res = req.getResources(), out = new String[res.length];
+        for (int i = 0; i < res.length; i++) {
+            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res[i])) out[i] = Manifest.permission.RECORD_AUDIO;
+            else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res[i])) out[i] = Manifest.permission.CAMERA;
+            else return null;
+        }
+        return out.length == 0 ? null : out;
+    }
+
+    private boolean allGranted(String[] perms) {
+        for (String p : perms) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        return true;
+    }
+
+    /** Ders dinleme olaylarını sayfaya iletir. */
+    private void hear(String kind, String data) {
+        web.evaluateJavascript("window.defterHear&&defterHear(" + JSONObject.quote(kind) + "," + JSONObject.quote(data) + ")", null);
     }
 
     @Override
@@ -329,6 +359,13 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Uygulama görünmezken Android mikrofonu susturur; dinleme açık kalmış gibi durmasın.
+        lesson.stop();
     }
 
     @Override
@@ -453,6 +490,20 @@ public class MainActivity extends Activity {
         public void recognizeInk(final int id, final String json) {
             runOnUiThread(() -> inkReader.read(json, (kind, data) -> web.evaluateJavascript(
                 "window.defterInk(" + id + "," + JSONObject.quote(kind) + "," + JSONObject.quote(data) + ")", null)));
+        }
+
+        @JavascriptInterface
+        public void listenStart() {
+            runOnUiThread(() -> {
+                String[] mic = { Manifest.permission.RECORD_AUDIO };
+                if (allGranted(mic)) lesson.start();
+                else requestPermissions(mic, ASK_LISTEN);
+            });
+        }
+
+        @JavascriptInterface
+        public void listenStop() {
+            runOnUiThread(lesson::stop);
         }
 
         @JavascriptInterface
